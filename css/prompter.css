@@ -1,0 +1,19 @@
+/* 설명창(프롬프터): 오른쪽 아래. 평소에는 비치고, 누르고 있으면(.hold) 불투명해진다 */
+#prompter{position:fixed;z-index:6;right:var(--gr);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:min(430px,38vw);height:min(440px,58vh);display:flex;flex-direction:column;
+  color:#eef6ff;background:rgba(6,18,40,.42);border:1px solid rgba(95,216,255,.38);border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:ns-resize;
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);transition:background-color .22s,border-color .22s;animation:newsin .5s cubic-bezier(.16,1,.3,1) both}
+#prompter[hidden]{display:none}
+#prompter.hold{background:rgba(6,18,40,.97);border-color:#5fd8ff}
+#prompter header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:13px 16px 10px;border-bottom:1px solid rgba(140,200,255,.22)}
+#prompter h2{margin:0;font-size:18px;font-weight:600;line-height:1.35;word-break:keep-all;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+#prompter header p{margin:3px 0 0;font-size:11.5px;color:#8fe9f5}
+#pclose{flex:none;cursor:pointer;background:rgba(238,246,255,.92);color:#0b1c3a;border:0;border-radius:6px;padding:7px 12px;font-size:12px}
+#pbody{flex:1;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 30px),transparent)}
+#pbody:focus-visible{outline:2px solid #5fd8ff;outline-offset:-3px}
+#pinner{padding:20px 18px 10px;will-change:transform}
+#ptext p{margin:0 0 1.15em;font-size:15.5px;line-height:1.85;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;text-shadow:0 1px 4px rgba(0,0,0,.85)}
+#prompter footer{padding:7px 16px 9px;font-size:10.5px;color:#a9c4e6;border-top:1px solid rgba(140,200,255,.18);text-align:right}
+/* 세로 화면: 아래쪽에 넓게. 발표물은 위로 올라간다 (app.js) */
+@media (orientation:portrait){#prompter{width:min(520px,calc(100% - 2 * var(--gr) - 12px));height:36vh;bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}#ptext p{font-size:14.5px;line-height:1.75}}
+@media (orientation:landscape) and (max-height:520px){#prompter{width:min(360px,44vw);height:auto;top:calc(var(--top) + var(--bar-h) + 8px);bottom:8px}#prompter header{padding:8px 12px 7px}#prompter h2{font-size:14.5px}#ptext p{font-size:13px;line-height:1.7}#prompter footer{display:none}}
+@media (orientation:landscape) and (max-width:760px){#prompter{top:calc(var(--top) + 2 * var(--bar-h) + 12px)}}

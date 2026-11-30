@@ -1,1 +1,144 @@
-adsf
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="국립중앙박물관을 배경으로 한 가상의 3D 세계 학술 연구 발표전">
+<title>세계 학술 연구 발표전 (가상 전시)</title>
+<!-- 웹앱: 홈 화면에 설치할 때 쓰는 정보와 아이콘 -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#06101f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="연구 발표전">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@300;500&display=swap" crossorigin="anonymous">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/hud.css">
+<link rel="stylesheet" href="css/overlay.css">
+<link rel="stylesheet" href="css/news.css">
+<link rel="stylesheet" href="css/main-banner.css">
+<link rel="stylesheet" href="css/banner.css">
+<link rel="stylesheet" href="css/prompter.css">
+<link rel="stylesheet" href="css/responsive.css">
+<link rel="stylesheet" href="css/performance.css">
+</head>
+<body>
+<canvas id="gl" aria-label="3D 가상 연구 발표 전시장"></canvas>
+<div id="track" aria-hidden="true"></div>
+
+<!-- 전시장에서 보이는 상단 버튼 줄: 로비로 돌아가기와 발표물 고르기 -->
+<nav id="topbar" aria-label="발표물 고르기">
+  <button id="brand" type="button" data-go="0" aria-label="로비로 이동">로비</button>
+  <button class="tab" type="button" data-ex="0" aria-pressed="false">리만 가설</button>
+  <button class="tab" type="button" data-ex="1" aria-pressed="false">DNA</button>
+  <button class="tab" type="button" data-ex="2" aria-pressed="false">새 원소</button>
+  <button class="tab" type="button" data-ex="3" aria-pressed="false">새 행성</button>
+  <button class="tab" type="button" data-ex="4" aria-pressed="false">초전도체</button>
+  <button class="tab" type="button" data-ex="5" aria-pressed="false">누리텍</button>
+</nav>
+<div id="tools"><button id="meet" type="button" aria-pressed="false" hidden>알림</button><button id="sound" type="button" aria-label="음성 안내 끄기" title="음성 안내 끄기"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M3 9h4l5-4.5v15L7 15H3z"/><path class="wave" d="M15.5 9a4.3 4.3 0 0 1 0 6M18.3 6.3a8.2 8.2 0 0 1 0 11.4"/><path class="slash" d="M3.5 3.5l17 17"/></svg></button></div>
+
+<nav id="menu" aria-label="전시장 바로가기">
+  <button type="button" data-go="1"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 25a13 13 0 0 1 26 0M2 25h28M16 12v13M8 25c0-8 4-13 8-13s8 5 8 13M16 7v5"/></svg><strong>연구 발표 전시장</strong><span>RESEARCH DOME</span></button>
+</nav>
+
+<aside id="card" aria-live="polite"></aside>
+<div id="hint">스크롤하면 전시장으로 이동합니다</div>
+<div id="bubble" role="status"></div>
+<div id="modal" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="mt"><canvas id="mc" width="960" height="600"></canvas><div class="txt"><h3 id="mt"></h3><p id="md"></p><button id="mx" type="button">닫기</button></div></div></div>
+<aside id="news" aria-label="전시 알림" hidden><div class="nh"><div><b>전시 알림</b><p id="newshello"></p></div><div class="nb"><button id="newsall" type="button" hidden>알림 목록</button><button id="newsx" type="button">닫기</button></div></div><div id="newslist" data-scroll tabindex="0"></div></aside>
+<!-- 설명창(프롬프터): ui/prompter.js -->
+<aside id="prompter" aria-labelledby="ptitle" hidden>
+  <header><div><h2 id="ptitle"></h2><p id="pwho"></p></div><button id="pclose" type="button">닫기</button></header>
+  <div id="pbody" data-scroll tabindex="0" aria-label="발표 설명"><div id="pinner"><div id="ptext"></div></div></div>
+  <footer>가상 전시 내용 · 위아래로 밀어 넘기기</footer>
+</aside>
+<!-- 슬라이드 베너(벽 디스플레이)의 조작 버튼 -->
+<div class="mb-hero" id="mbHero" role="group" aria-label="슬라이드 베너">
+  <div class="mb-navi">
+    <span class="mb-pagination" id="mbPage" aria-live="off"></span>
+    <div class="mb-btn">
+      <button type="button" id="mbPrev" title="이전"><span class="mb-sr">이전으로</span>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
+      <span class="mb-sep" aria-hidden="true"></span>
+      <button type="button" id="mbNext" title="다음"><span class="mb-sr">다음으로</span>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg></button>
+      <button type="button" id="mbStop"><span class="mb-sr" id="mbStopTxt">정지</span>
+      <svg viewBox="0 0 20 20" aria-hidden="true" id="mbIcoPause"><rect class="f" x="5" y="4" width="3.4" height="12" rx="1"/><rect class="f" x="11.6" y="4" width="3.4" height="12" rx="1"/></svg>
+      <svg viewBox="0 0 20 20" aria-hidden="true" id="mbIcoPlay" class="is-off"><path class="f" d="M6 4.5v11l9-5.5z"/></svg></button>
+      <button type="button" class="mb-alam" id="mbOpen" aria-haspopup="dialog" aria-controls="mbModal" title="모두보기"><span class="mb-sr">모두보기</span>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect class="f" x="3" y="3" width="6" height="6" rx="1.3"/><rect class="f" x="11" y="3" width="6" height="6" rx="1.3"/><rect class="f" x="3" y="11" width="6" height="6" rx="1.3"/><rect class="f" x="11" y="11" width="6" height="6" rx="1.3"/></svg></button>
+    </div>
+  </div>
+</div>
+<!-- 모두보기 -->
+<div class="mb-bg" id="mbBg"></div>
+<div class="mb-modal" id="mbModal" role="dialog" aria-modal="true" aria-labelledby="mbModalTit">
+  <div class="mb-modal-body">
+    <div class="mb-tabbar">
+      <strong class="mb-tab-tit" id="mbModalTit">모두보기</strong>
+      <button type="button" class="mb-close" id="mbClose"><span class="mb-sr">닫기</span>
+      <svg viewBox="0 0 26 26" aria-hidden="true"><path d="m4 4 18 18M22 4 4 22"/></svg></button>
+    </div>
+    <div class="mb-tab-cont" data-scroll>
+      <strong class="mb-total">배너가 총 <b id="mbTotal">0</b>개 있습니다.</strong>
+      <ul class="mb-img-list" id="mbList"></ul>
+    </div>
+  </div>
+</div>
+<!-- 이미지 크게 보기 -->
+<div class="mb-viewer" id="mbViewer" role="dialog" aria-modal="true" aria-label="이미지 크게 보기">
+  <div class="mb-viewer-scroll" data-scroll><div class="mb-viewer-in"><img id="mbViewImg" alt=""></div></div>
+  <button type="button" class="mb-viewer-close" id="mbViewClose"><span class="mb-sr">닫기</span>
+  <svg viewBox="0 0 26 26" aria-hidden="true"><path d="m4 4 18 18M22 4 4 22"/></svg></button>
+  <a class="mb-viewer-link" id="mbViewLink" target="_blank" rel="noopener noreferrer" hidden></a>
+</div>
+<div id="loader"><b>RESEARCH DOME</b><div class="bar"><i id="prog"></i></div><small id="lmsg">가상 전시장의 문을 준비하고 있습니다</small></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" crossorigin="anonymous"></script>
+<!-- 아래 순서를 지켜야 한다: 앞 파일에서 만든 것을 뒤 파일이 쓴다 -->
+<script src="js/config.js"></script>
+<script src="js/core/utils.js"></script>
+<script src="js/core/state.js"></script>
+<script src="js/core/textures.js"></script>
+<script src="js/core/materials.js"></script>
+<script src="js/core/geometry.js"></script>
+<script src="js/core/wordmark.js"></script>
+<script src="js/content/defaults.js"></script>
+<script src="js/content/schema.js"></script>
+<script src="js/content/store.js"></script>
+<script src="js/world/android.js"></script>
+<script src="js/world/hall/layout.js"></script>
+<script src="js/world/lobby/desk.js"></script>
+<script src="js/world/lobby/artwall.js"></script>
+<script src="js/world/lobby/lounge.js"></script>
+<script src="js/world/lobby/entrance.js"></script>
+<script src="js/world/lobby/banners.js"></script>
+<script src="js/world/hall/dome.js"></script>
+<script src="js/world/hall/exhibits.js"></script>
+<script src="js/world/hall/stage.js"></script>
+<script src="js/engine/renderer.js"></script>
+<script src="js/engine/lights.js"></script>
+<script src="js/engine/reflection.js"></script>
+<script src="js/engine/performance.js"></script>
+<script src="js/engine/picking.js"></script>
+<script src="js/nav/nav.js"></script>
+<script src="js/nav/look.js"></script>
+<script src="js/nav/paths.js"></script>
+<script src="js/nav/tour.js"></script>
+<script src="js/nav/meet.js"></script>
+<script src="js/nav/input.js"></script>
+<script src="js/audio/voice.js"></script>
+<script src="js/ui/modal.js"></script>
+<script src="js/ui/reception.js"></script>
+<script src="js/ui/banner.js"></script>
+<script src="js/ui/prompter.js"></script>
+<script src="js/ui/hud.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pwa.js"></script>
+</body>
+</html>

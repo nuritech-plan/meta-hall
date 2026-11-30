@@ -1,0 +1,3 @@
+/* 느린 기기에서만 적용(engine/performance.js): 움직이는 3D 위의 흐림 효과는 계산이 무거워 끄고, 바탕을 조금 더 불투명하게 */
+body.lite{--btn:rgba(246,249,252,.76);--soft:rgba(246,249,252,.66);--bubble:rgba(246,249,252,.76);--panel:rgba(246,249,252,.8)}
+body.lite #topbar button,body.lite #tools button,body.lite #menu button,body.lite #card,body.lite #hint,body.lite #bubble{backdrop-filter:none;-webkit-backdrop-filter:none}

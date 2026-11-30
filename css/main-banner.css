@@ -1,0 +1,115 @@
+/* 메인배너 슬라이드 (모든 규칙이 .mb-* 안에서만 동작) */
+.mb-hero,.mb-hero *,.mb-modal,.mb-modal *{box-sizing:border-box}
+.mb-hero,.mb-modal{
+  --mb-blue:#2a5599; --mb-blue-soft:#e4ecfa; --mb-ink:#1c1f26; --mb-line:#e3e6ec;
+  --mb-radius:20px; --mb-ratio:4/3; --mb-pad:0;  /* --mb-pad: 이미지 좌우 여백 */
+  font-family:inherit; color:var(--mb-ink); letter-spacing:0;
+}
+/* 기존 팝업을 숨기는 옵션(MB_HIDE_POPUPS)용 - 화면이 깜빡이지 않도록 CSS로도 처리 */
+.mb-hide-popups .lpopup{display:none !important}
+/* 메인 문구 영역이 슬라이드를 덮어도 클릭이 슬라이드로 전달되게 함 (로그인 버튼 등 링크는 그대로 클릭됨) */
+#visual .main-copy{pointer-events:none}
+#visual .main-copy a,#visual .main-copy button{pointer-events:auto}
+.mb-hero button,.mb-modal button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;line-height:1}
+.mb-hero a:focus-visible,.mb-hero button:focus-visible,.mb-modal a:focus-visible,.mb-modal button:focus-visible{outline:2px solid var(--mb-blue);outline-offset:2px}
+.mb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ▼ 위치: 메인 비주얼 오른쪽. 실제 화면 보고 right/top/width만 조정하세요 */
+.mb-hero{position:absolute;z-index:30;right:5%;top:50%;transform:translateY(-50%);width:clamp(320px,34vw,560px)}
+/* 넓은 화면에서는 사이트 본문 폭(1240px)의 오른쪽 끝에 맞춤 (max()를 지원하지 않는 구형 브라우저는 위의 right:5% 사용) */
+.mb-hero{right:max(5%,calc(50% - 620px))}
+
+/* 슬라이드 */
+.mb-box{position:relative;width:100%;aspect-ratio:var(--mb-ratio);border-radius:var(--mb-radius);overflow:hidden;background:#eef1f6;box-shadow:0 8px 24px rgba(30,50,90,.18)}
+/* aspect-ratio를 지원하지 않는 구형 사파리(iOS 14 이하)용 대체: 4:3 = 75% */
+@supports not (aspect-ratio:4/3){ .mb-box{height:0;padding-top:75%} }
+.mb-wrapper{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;margin:0;padding:0;transition:transform .5s ease}
+.mb-slide{flex:0 0 100%;width:100%;height:100%;overflow:hidden}
+/* 이미지: 좌우 여백을 두고 가로폭에 맞춤(좌우는 안 잘림)
+   - 가로로 긴 이미지: 위아래 남는 공간에서 세로 가운데 정렬
+   - 세로로 긴 이미지: 맨 위부터 보이고 아래쪽이 잘림 (margin:auto 0 은 공간이 모자라면 0이 되어 위쪽 정렬됨) */
+.mb-slide a,.mb-slide .mb-nolink{display:flex;flex-direction:column;width:100%;height:100%;padding:0 var(--mb-pad);overflow:hidden}
+.mb-slide img{display:block;flex:none;width:100%;height:auto;max-width:100%;margin:auto 0}
+
+.mb-navi{position:absolute;right:0;bottom:0;display:flex;align-items:center;gap:6px;padding:8px 14px 8px 24px;background:rgba(255,255,255,.72);border-top-left-radius:var(--mb-radius)}
+.mb-pagination{min-width:54px;font-size:18px;color:#666;font-variant-numeric:tabular-nums}
+.mb-pagination b{color:var(--mb-blue);font-weight:500}
+.mb-btn{display:flex;align-items:center}
+.mb-btn button{width:32px;height:32px;display:grid;place-items:center;border-radius:50%}
+.mb-btn button:hover{background:var(--mb-blue-soft)}
+.mb-btn .mb-sep{width:1px;height:14px;background:var(--mb-line);margin:0 2px}
+.mb-btn svg{width:20px;height:20px;fill:none;stroke:var(--mb-ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.mb-btn svg .f{fill:var(--mb-ink);stroke:none}
+.mb-btn svg.is-off{display:none}
+.mb-btn .mb-alam{margin-left:8px;border-radius:8px;width:30px;height:30px;background:var(--mb-blue-soft)}
+.mb-btn .mb-alam svg .f{fill:var(--mb-blue)}
+
+/* 팝업 (JS가 body 바로 아래로 옮겨서 사용) */
+.mb-bg{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(20,24,32,.6);z-index:99990;display:none}
+.mb-bg.is-open{display:block}
+.mb-modal{position:fixed;top:0;right:0;bottom:0;left:0;z-index:99991;display:none;align-items:flex-start;justify-content:center;padding:6vh 20px 0;overflow:auto}
+.mb-modal.is-open{display:flex}
+.mb-modal-body{width:100%;max-width:960px;max-height:88vh;display:flex;flex-direction:column;background:#fff;border-radius:var(--mb-radius);overflow:hidden}
+.mb-tabbar{display:flex;align-items:stretch;justify-content:space-between;border-bottom:1px solid var(--mb-line)}
+.mb-tab-tit{margin:0;padding:24px 52px;background:#1e5bff /* 홈페이지의 보라색 */;color:#fff;font-size:22px;font-weight:600;border-top-left-radius:var(--mb-radius)}
+.mb-close{width:76px;display:grid;place-items:center}
+.mb-close svg{width:26px;height:26px;fill:none;stroke:var(--mb-ink);stroke-width:2.4;stroke-linecap:round}
+.mb-tab-cont{padding:30px 32px 40px;overflow:auto}
+.mb-total{display:block;margin:0 0 22px;font-size:22px;font-weight:600}
+.mb-total b{color:var(--mb-blue);font-size:32px;font-weight:700}
+.mb-img-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.mb-img-list li{margin:0;padding:0;list-style:none}
+/* 썸네일: 배너와 동일 - 가로폭에 맞춰 좌우가 안 잘리고, 세로로 길면 맨 위부터 보이고 아래가 잘림 */
+.mb-img-list a,.mb-img-list .mb-nolink{display:flex;flex-direction:column;aspect-ratio:var(--mb-ratio);padding:0;border-radius:14px;overflow:hidden;background:#eef1f6}  /* 메인배너와 같은 비율(4:3) */
+@supports not (aspect-ratio:4/3){ .mb-img-list a,.mb-img-list .mb-nolink{position:relative;height:0;padding-top:75%} .mb-img-list img{position:absolute;top:0;left:0} }
+.mb-img-list a:hover{box-shadow:0 0 0 3px var(--mb-blue)}
+.mb-img-list img{display:block;flex:none;width:100%;height:auto;max-width:100%;margin:auto 0}
+/* 잘린 이미지를 눌러 전체를 볼 수 있을 때 */
+.mb-hero .is-zoom,.mb-modal .is-zoom{cursor:zoom-in}
+
+/* 1020px 이하: JS가 갤러리 바로 위로 옮기면서 is-mobile 클래스를 붙임 → 일반 배치 */
+.mb-hero.is-mobile{position:static;transform:none;width:auto;max-width:none;margin:0;padding:28px 5% 64px}  /* 아래 64px = 갤러리와의 간격, 좌우 5% = 갤러리와 동일 */
+.mb-hero.is-mobile .mb-box{max-width:640px;margin:0 auto}
+@media (max-width:1020px){ .mb-hero:not(.is-mobile){display:none} } /* 옮겨지기 전 잠깐 겹쳐 보이는 것 방지 */
+@media (max-width:640px){
+  .mb-modal,.mb-hero{--mb-radius:16px}
+  .mb-tab-tit{padding:18px 28px;font-size:18px}
+  .mb-close{width:56px}
+  .mb-tab-cont{padding:20px 16px 28px}
+  .mb-total{font-size:17px}.mb-total b{font-size:24px}
+  .mb-img-list{grid-template-columns:repeat(2,1fr);gap:12px}
+}
+@media (prefers-reduced-motion:reduce){.mb-wrapper{transition:none}}
+
+/* 이미지 전체보기(잘린 이미지를 눌렀을 때): 이미지를 자르지 않고 전부 보여줌, 길면 스크롤 */
+.mb-viewer,.mb-viewer *{box-sizing:border-box}
+.mb-viewer{position:fixed;top:0;right:0;bottom:0;left:0;z-index:99995;display:none;background:rgba(10,14,20,.88);letter-spacing:0}
+.mb-viewer.is-open{display:block}
+.mb-viewer button{font:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}
+.mb-viewer-scroll{position:absolute;top:0;right:0;bottom:0;left:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:64px 16px 88px;text-align:center}
+.mb-viewer-in{max-width:960px;margin:0 auto}
+.mb-viewer img{display:block;width:auto;max-width:100%;height:auto;margin:0 auto;background:#fff;border-radius:10px}
+.mb-viewer-close{position:fixed;top:12px;right:14px;z-index:2;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.16)}
+.mb-viewer-close:hover{background:rgba(255,255,255,.3)}
+.mb-viewer-close svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round}
+.mb-viewer-link{position:fixed;left:50%;bottom:20px;z-index:2;transform:translateX(-50%);padding:12px 24px;border-radius:30px;background:#2a5599;color:#fff !important;font-size:16px;font-weight:600;text-decoration:none;white-space:nowrap}
+.mb-viewer-link:hover{background:#1f4580;color:#fff !important}
+.mb-viewer .mb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* 데스크탑(1021px 이상): 모두보기 팝업을 헤더 아래로 내리고 가로를 넓힘 */
+@media (min-width:1021px){
+  .mb-modal{padding-top:150px}                                   /* 위에서 내려오는 거리 */
+  .mb-modal-body{max-width:1200px;max-height:calc(100vh - 180px)} /* 가로 폭 / 세로는 화면 안에 맞춤 */
+}
+
+/* 데스크탑: 이미지 보기 화면에서 이미지가 위에서 약 170px 아래에서 시작 */
+@media (min-width:1021px){
+  .mb-viewer-scroll{padding-top:170px}
+}
+
+/* 모두보기: 이미지에 마우스를 올리면 틀 안에서 살짝 커짐 (마우스가 있는 기기에서만) */
+.mb-img-list img{transition:transform .35s ease;transform-origin:50% 0}
+@media (hover:hover){
+  .mb-img-list a:hover img,.mb-img-list .mb-nolink:hover img{transform:scale(1.06)}
+}
+@media (prefers-reduced-motion:reduce){ .mb-img-list img{transition:none} }

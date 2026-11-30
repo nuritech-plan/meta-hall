@@ -1,0 +1,17 @@
+/* 크게 보기 창, 불러오는 화면, 대체 화면 */
+#modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(10,8,16,.7);padding:20px var(--gr) 20px var(--gl)}
+#modal[hidden]{display:none}
+#modal .box{width:min(640px,100%);max-height:100%;overflow:auto;background:var(--ivory);color:var(--ink);border-radius:4px}
+#modal canvas{display:block;width:100%;height:auto}
+#modal .txt{padding:18px 22px 22px}
+#modal h3{margin:0 0 6px;font-size:19px;font-weight:500;word-break:keep-all}
+#modal p{margin:0 0 14px;color:var(--ink-soft);font-size:14px;line-height:1.7}
+#modal button{background:var(--btn-on);color:var(--ivory);border:0;border-radius:2px;padding:9px 18px;font-size:13px}
+
+#loader{position:fixed;inset:0;z-index:30;display:grid;place-content:center;justify-items:center;gap:22px;background:var(--night);transition:opacity .8s;padding:0 var(--gl)}
+#loader.done{opacity:0;pointer-events:none}
+#loader b{font:300 clamp(24px,6vw,40px)/1 var(--f-display);letter-spacing:.5em;margin-right:-.5em}
+#loader .bar{width:220px;height:1px;background:rgba(246,249,252,.18)}
+#loader .bar i{display:block;height:100%;width:0;background:var(--brass);transition:width .3s}
+#loader small{font-size:12px;color:#93a8c6;text-align:center}
+#fallback{position:relative;z-index:40;max-width:640px;margin:0 auto;padding:80px var(--gr) 80px var(--gl);line-height:1.8}

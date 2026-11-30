@@ -1,0 +1,52 @@
+/* 베너: css/main-banner.css(배너 원본)를 3D 홈페이지에 맞추는 부분. main-banner.css 보다 뒤에 불러온다 */
+
+/* 조작 버튼 줄: ui/banner.js 가 3D 디스플레이의 오른쪽 아래 위치로 옮긴다. #mbHero 는 크기 없는 기준점 */
+#mbHero.mb-hero{display:block;position:fixed;z-index:3;left:0;top:0;right:auto;width:0;height:0;padding:0;margin:0;touch-action:none;visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s}
+#mbHero.mb-hero.show{visibility:visible;opacity:1;transition:opacity .35s}
+#mbHero .mb-navi{white-space:nowrap;background:rgba(255,255,255,.78);transform:scale(var(--mb-size,1));transform-origin:100% 100%}
+#mbHero.below .mb-navi{bottom:auto;top:0;transform-origin:100% 0;border-radius:6px;padding:5px 8px 5px 12px;background:rgba(255,255,255,.88);box-shadow:0 6px 16px rgba(6,22,48,.22)}
+/* 베너가 하나뿐이면 넘기기·정지 버튼은 필요 없다 */
+#mbHero.single #mbPrev,#mbHero.single #mbNext,#mbHero.single #mbStop,#mbHero.single .mb-sep{display:none}
+
+/* 모두보기·크게 보기: 원본의 "사이트 머리말 아래로 내리는" 여백은 이 홈페이지에 머리말이 없어 줄인다 */
+.mb-modal{color-scheme:light}
+.mb-img-list .mb-nolink{width:100%}
+@media (min-width:1021px){
+  .mb-modal{padding-top:7vh}
+  .mb-modal-body{max-height:86vh}
+  .mb-viewer-scroll{padding-top:64px}
+}
+.mb-viewer-link[hidden]{display:none}
+.mb-viewer-link{background:#1e5bff}
+.mb-viewer-link:hover{background:#1747c9}
+
+/* 알림 펼침 창: 베너를 누르면 접수원 옆까지 넓게, 선택한 하나만 보여 준다. --news-left 는 ui/reception.js 가 계산 */
+#news.wide{left:var(--news-left,34%);width:auto;background:rgba(246,249,252,.975)}
+#news .nh .nb{flex:none;display:flex;gap:6px}
+#newsall{background:transparent;color:var(--ink);border:1px solid rgba(20,35,59,.3);border-radius:2px;padding:6px 11px;font-size:12px}
+#newsall[hidden],#news .nh p[hidden]{display:none}
+#news.wide .nh{align-items:center}
+#news.wide #newslist{padding:0 24px}
+#news.wide #newslist article.one{max-width:1040px;margin:0 auto;padding:20px 0 28px;border:0}
+#news.wide #newslist .pic button{display:block;width:100%;padding:0;border:0;background:#eef1f6;border-radius:6px;overflow:hidden;cursor:zoom-in}
+#news.wide #newslist img{display:block;width:100%;height:auto;max-height:none;margin:0;border-radius:0}
+#news.wide #newslist .words{padding-top:16px}
+#news.wide #newslist time{font-size:11.5px}
+#news.wide #newslist h3{font-size:22px;margin-top:8px}
+#news.wide #newslist p{font-size:14.5px;line-height:1.8;margin-top:12px}
+#news.wide #newslist .go{margin-top:18px;padding:11px 22px;font-size:14px}
+/* 좁은 화면(휴대폰 세로)에서는 긴 사진의 위쪽만 보여 글이 바로 보이게 한다. 사진을 누르면 전체를 본다 */
+@media (max-width:639px){
+  #news.wide #newslist article.one.long .pic button{position:relative;max-height:52vh}
+  #news.wide #newslist article.one.long .pic button::after{content:"사진 전체 보기";position:absolute;right:8px;bottom:8px;padding:6px 11px;border-radius:20px;background:rgba(20,35,59,.78);color:#fff;font-size:11.5px}
+}
+/* 세로로 긴 사진은 넓은 화면에서 사진과 글을 나란히 */
+@media (min-width:640px){
+  #news.wide #newslist article.one.side{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start}
+  #news.wide #newslist article.one.side .words{padding-top:0;position:sticky;top:20px}
+}
+@media (max-width:900px) and (orientation:portrait), (max-height:520px){
+  #news.wide{left:var(--gl)}
+  #news.wide #newslist{padding:0 16px}
+  #news.wide #newslist h3{font-size:19px}
+}

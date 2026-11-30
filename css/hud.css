@@ -1,0 +1,61 @@
+/* 화면 위 안내 요소: 상단 버튼 줄, 도구, 로비 메뉴, 전시 안내, 말풍선 */
+#topbar{position:fixed;z-index:5;left:var(--gl);right:calc(var(--gr) + var(--bar-h) + 5px);top:var(--top);height:var(--bar-h);display:flex;gap:5px;opacity:0;visibility:hidden;transform:translateY(-12px);transition:opacity .45s,transform .45s,visibility 0s .45s}
+#topbar.show{opacity:1;visibility:visible;transform:none;transition:opacity .45s,transform .45s}
+#topbar button{height:100%;min-width:0;border:0;border-radius:3px;background:var(--btn);color:var(--ink);backdrop-filter:blur(8px) saturate(1.15);-webkit-backdrop-filter:blur(8px) saturate(1.15);box-shadow:0 6px 18px rgba(6,22,48,.18)}
+#topbar .tab{flex:1 1 0;overflow:hidden;padding:0 2px;font-size:13.5px;font-weight:500;line-height:1.2;letter-spacing:-.02em;word-break:keep-all;transition:background-color .25s,color .25s,opacity .3s}
+#topbar:not(.ready) .tab{opacity:.5}
+/* 로비 버튼: --k(0~1)는 로비 쪽으로 스크롤한 정도 */
+#brand{flex:none;padding:0 15px;font-size:13.5px;font-weight:600}
+#topbar #brand{background:linear-gradient(90deg,rgba(30,91,255,.55) calc(var(--k,0) * 100%),transparent 0) var(--btn)}
+#topbar button.on{background:rgba(30,91,255,.88);color:#fff}
+
+#tools{position:fixed;z-index:5;right:var(--gr);top:var(--top);display:flex;gap:6px}
+#tools button{height:var(--bar-h);background:var(--btn);color:var(--ink);border:0;border-radius:3px;padding:0 13px;font-size:12.5px;white-space:nowrap;backdrop-filter:blur(8px) saturate(1.15);-webkit-backdrop-filter:blur(8px) saturate(1.15);box-shadow:0 6px 18px rgba(6,22,48,.18)}
+#tools button[aria-pressed="true"]{background:var(--btn-on);color:var(--ivory)}
+#tools #sound{width:var(--bar-h);padding:0;display:grid;place-items:center}
+#sound svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#sound .spk{fill:currentColor;stroke-width:1.2}
+#sound .slash{display:none;stroke-width:2.2}
+#sound.off .slash{display:inline}
+#sound.off .wave{opacity:.4}
+
+/* 로비 메뉴. --fill 은 전시장 쪽으로 스크롤한 정도 */
+#menu{position:fixed;z-index:4;right:var(--gr);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;width:248px}
+#menu button{position:relative;display:grid;grid-template-columns:38px 1fr;align-items:center;column-gap:14px;text-align:left;color:var(--ink);border:0;border-radius:3px;padding:17px 18px;backdrop-filter:blur(5px) saturate(1.15);-webkit-backdrop-filter:blur(5px) saturate(1.15);box-shadow:0 14px 34px rgba(6,22,48,.2);
+  background:linear-gradient(90deg,rgba(30,91,255,.32) calc(var(--fill,0) * 100%),transparent 0) var(--soft);
+  transform:translateX(calc(100% + 60px));opacity:0;
+  transition:transform .85s cubic-bezier(.16,1,.3,1),opacity .5s,background-color .25s,color .25s}
+#menu button svg{width:38px;height:38px;fill:none;stroke:#12439f;stroke-width:1.4;grid-row:span 2}
+#menu button strong{font-weight:500;font-size:16px;letter-spacing:-.01em;white-space:nowrap}
+#menu button span{font:400 10px/1.6 var(--f-display);letter-spacing:.22em;color:var(--ink)}
+#menu.in button{transform:none;opacity:1}
+#menu.in button:hover{background-color:var(--btn-on);color:var(--ivory);transform:translateX(-8px);transition-delay:0s}
+#menu.in button:hover span{color:#cfc6e0}
+/* 전시관에 있는 동안은 상단 버튼 줄이 대신하므로 오른쪽으로 비켜난다 */
+#menu.away{visibility:hidden;transition:visibility 0s .6s}
+#menu.in.away button{transform:translateX(calc(100% + 60px));opacity:0;transition-delay:0s}
+
+/* 전시 안내: 화면 아래 가운데 */
+#card{position:fixed;z-index:3;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);width:min(460px,calc(100% - var(--gl) - var(--gr)));text-align:center;background:var(--panel);color:var(--ink);padding:18px 22px;border-radius:3px;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);transition:opacity .45s,transform .6s cubic-bezier(.16,1,.3,1);opacity:0;transform:translate(-50%,24px);pointer-events:none}
+#card.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#card .en{font:600 10px/1 var(--f-display);letter-spacing:.3em;margin-right:-.3em;color:#12439f}
+#card h2{margin:8px 0 6px;font-weight:500;font-size:22px;letter-spacing:-.02em;text-wrap:balance;word-break:keep-all}
+#card p{margin:0;font-size:13.5px;line-height:1.7;color:var(--ink);word-break:keep-all;text-wrap:pretty}
+#card ul{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px 0 0;padding:0}
+#card li{font-size:12px;padding:4px 10px;border:1px solid rgba(20,35,59,.34);border-radius:20px}
+#card .contact{margin-top:12px;padding-top:12px;border-top:1px solid rgba(20,35,59,.15);font-size:12.5px;line-height:1.8;user-select:text}
+#card .contact span{display:block}
+
+#card .how{margin-top:10px;font-size:11.5px;font-weight:500;color:#12439f}
+#card .note{margin-top:6px;font-size:10.5px;color:var(--ink-soft)}
+#card .listen{display:none;margin-top:6px;font-size:11.5px;font-weight:600;color:#1239a8}
+body.voice-wait #card .listen{display:block}
+
+#hint{position:fixed;z-index:3;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%);font-size:12px;color:var(--ink);background:var(--soft);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);padding:8px 16px;border-radius:30px;white-space:nowrap;opacity:0;transition:opacity .5s;pointer-events:none}
+#hint.show{opacity:1}
+#hint::after{content:"↓";display:inline-block;margin-left:8px;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+#bubble{position:fixed;z-index:3;left:0;top:0;transform:translate(-50%,-100%);background:var(--bubble);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);white-space:pre-line;color:var(--ink);font-size:13.5px;line-height:1.55;padding:11px 16px;border-radius:16px 16px 4px 16px;box-shadow:0 10px 30px rgba(6,22,48,.25);width:max-content;max-width:min(260px,70vw);word-break:keep-all;opacity:0;transition:opacity .4s;pointer-events:none}
+#bubble.show{opacity:1}
+/* 세로 화면: 접수원 몸통 왼쪽에 붙는다 */
+#bubble.side{transform:translate(-100%,-50%);text-wrap:balance;font-size:12px;padding:9px 10px;border-radius:14px 14px 4px 14px}

@@ -1,0 +1,17 @@
+{
+  "name": "세계 학술 연구 발표전 (가상 전시)",
+  "short_name": "연구 발표전",
+  "description": "국립중앙박물관을 배경으로 한 가상의 3D 연구 발표 전시",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#06101f",
+  "theme_color": "#06101f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

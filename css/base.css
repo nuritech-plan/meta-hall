@@ -1,0 +1,23 @@
+/* 색·글꼴 값과 기본 설정 */
+:root{
+  --ink:#14233b; --ink-soft:#46566f; --ivory:#f6f9fc;
+  --brass:#0f86a0; --violet:#1e5bff; --night:#06101f;
+  --btn:rgba(246,249,252,.68); --btn-on:rgba(20,35,59,.74);      /* 상단 버튼 바탕: 뒤가 살짝 비친다 */
+  --soft:rgba(246,249,252,.56);       /* 로비 메뉴, 안내 문구 */
+  --bubble:rgba(246,249,252,.62);    /* 접수원 말풍선 */
+  --panel:rgba(246,249,252,.66);     /* 전시 안내 상자: 어두운 곳에서도 읽히는 만큼 */
+  --bar-h:38px; --top:calc(env(safe-area-inset-top, 0px) + 10px);
+  --f-display:"Jost","IBM Plex Sans KR",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --gl:max(16px, env(safe-area-inset-left, 0px)); --gr:max(16px, env(safe-area-inset-right, 0px));
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:var(--night);color:var(--ivory);font-family:var(--f-body);-webkit-tap-highlight-color:transparent}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+#track{position:fixed;inset:0;z-index:1;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#menu,#card,#hint,#topbar,#tools{touch-action:none}
+body{-webkit-touch-callout:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--violet);outline-offset:3px}

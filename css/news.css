@@ -1,0 +1,25 @@
+/* 접수원 알림창 */
+#news{position:fixed;z-index:6;right:var(--gr);top:calc(var(--top) + var(--bar-h) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);width:min(360px,40vw);display:flex;flex-direction:column;background:rgba(246,249,252,.95);color:var(--ink);border-radius:4px;box-shadow:0 18px 44px rgba(6,22,48,.3);animation:newsin .6s cubic-bezier(.16,1,.3,1) both}
+#news[hidden]{display:none}
+@keyframes newsin{from{opacity:0;transform:translateY(22px)}}
+#news .nh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 12px;border-bottom:1px solid rgba(20,35,59,.13)}
+#news .nh b{display:block;font-weight:500;font-size:17px}
+#news .nh p{white-space:pre-line;margin:4px 0 0;font-size:12px;line-height:1.5;color:var(--ink-soft);word-break:keep-all}
+#newsx{flex:none;background:var(--btn-on);color:var(--ivory);border:0;border-radius:2px;padding:7px 12px;font-size:12px}
+#newslist{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 18px}
+#newslist article{padding:15px 0;border-bottom:1px solid rgba(20,35,59,.11)}
+#newslist article:last-child{border-bottom:0}
+#newslist time{display:block;font:500 10.5px/1 var(--f-display);letter-spacing:.14em;color:var(--brass)}
+#newslist h3{margin:7px 0 0;font-size:15px;font-weight:500;line-height:1.45;word-break:keep-all}
+#newslist img{display:block;width:100%;height:auto;margin-top:10px;border-radius:3px}
+#newslist p{margin:7px 0 0;font-size:13px;line-height:1.7;color:var(--ink-soft);white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;user-select:text}
+#newslist .empty{padding:22px 0}
+#newslist .go{display:inline-block;margin-top:11px;background:rgba(30,91,255,.86);color:#fff;text-decoration:none;border-radius:2px;padding:8px 15px;font-size:12.5px}
+body.news-open #menu,body.news-open #hint{opacity:0;visibility:hidden}
+/* 휴대폰: 위아래 여백을 같게 두고 화면을 채운다 */
+@media (max-width:900px) and (orientation:portrait), (max-height:520px){
+  #news{left:var(--gl);right:var(--gr);width:auto;top:calc(env(safe-area-inset-top,0px) + var(--gr));bottom:calc(env(safe-area-inset-bottom,0px) + var(--gr))}
+  #newslist img{max-height:62vh;object-fit:contain}
+  #news{background:rgba(246,249,252,.97)}
+}
+@media (max-height:520px){#news .nh p{display:none}#news .nh{padding:10px 14px 8px}#newslist{padding:0 14px}}
