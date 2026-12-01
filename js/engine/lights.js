@@ -13,7 +13,7 @@ function setupLights(){
   sun = new THREE.DirectionalLight('#eef6ff', .35); sun.position.set(-3,6,5); scene.add(sun);
   shadowSpot = new THREE.SpotLight('#edf6ff', 26, 12, .72, .85, 1.6);
   shadowSpot.position.set(1.6,3.65,1.1); shadowSpot.target.position.set(-.6,.8,-2.5); shadowSpot.castShadow = true;
-  shadowSpot.shadow.mapSize.set(MOBILE?1024:2048, MOBILE?1024:2048); shadowSpot.shadow.bias = -.0002; shadowSpot.shadow.normalBias = .012; shadowSpot.shadow.radius = 4;
+  shadowSpot.shadow.mapSize.set(1024,1024); shadowSpot.shadow.bias = -.0002; shadowSpot.shadow.normalBias = .012; shadowSpot.shadow.radius = 4;
   scene.add(shadowSpot, shadowSpot.target);
   for (let i=0;i<4;i++){ const p = new THREE.PointLight('#ffffff', 1, 8, 1.8); scene.add(p); lamps.push(p); tmpC.push(new THREE.Color()); }
 }

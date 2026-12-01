@@ -27,7 +27,7 @@ const Callouts = {
       c.label = document.createElement('div'); c.label.className = 'co';
       for (const [tag, text] of [['b', c.word.title],['span', c.word.text]]) if (text.trim()){ const n = document.createElement(tag); n.textContent = text; c.label.appendChild(n); }
       this.labels.appendChild(c.label);
-      c.g = draw('g','',this.svg); c.line = draw('polyline','',c.g);
+      c.g = draw('g','',this.svg); c.under = draw('polyline','under',c.g); c.line = draw('polyline','',c.g);          // under: 선이 밝은 곳에서도 보이게 하는 어두운 테두리
       c.ring = draw('circle','ring',c.g); c.ring.setAttribute('r','6.5'); c.dot = draw('circle','dot',c.g); c.dot.setAttribute('r','2.4');
     }
     this.place();
@@ -79,7 +79,8 @@ const Callouts = {
     const center = this.at(o.item).d, far = o.item.scale.x*.12;
     for (const c of this.list){
       const p = this.at(c.mark), x = p.x.toFixed(1), y = p.y.toFixed(1);
-      c.line.setAttribute('points', [[x,y], ...c.path].map(q => q.join(',')).join(' '));
+      const points = [[x,y], ...c.path].map(q => q.join(',')).join(' ');
+      for (const n of [c.under, c.line]) n.setAttribute('points', points);
       for (const n of [c.dot, c.ring]){ n.setAttribute('cx', x); n.setAttribute('cy', y); }
       c.g.classList.toggle('back', p.d > center + far);        // 뒤쪽에 돌아가 있으면 흐리게
     }

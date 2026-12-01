@@ -3,7 +3,7 @@
 :root{--menu-w:112px; --menu-h:32px; --menu-gap:4px; --menu-top:calc(var(--top) + var(--bar-h) + 8px); --menu-end:calc(var(--menu-top) + 7 * var(--menu-h) + 6 * var(--menu-gap))}
 #topbar{position:fixed;z-index:6;right:var(--gr);top:var(--menu-top);width:var(--menu-w);display:flex;flex-direction:column;gap:var(--menu-gap);opacity:0;visibility:hidden;transform:translateX(16px);transition:opacity .45s,transform .45s,visibility 0s .45s}
 #topbar.show{opacity:1;visibility:visible;transform:none;transition:opacity .45s,transform .45s}
-#topbar button{flex:none;height:var(--menu-h);min-width:0;overflow:hidden;white-space:nowrap;border:1px solid rgba(120,200,255,.28);border-radius:7px;background:rgba(8,20,42,.58);color:#dcefff;padding:0 4px;font-size:13px;font-weight:500;letter-spacing:-.02em;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);transition:background-color .25s,color .25s,border-color .25s,opacity .3s}
+#topbar button{flex:none;height:var(--menu-h);min-width:0;overflow:hidden;white-space:nowrap;border:1px solid rgba(120,200,255,.28);border-radius:7px;background:rgba(8,20,42,.58);color:#dcefff;padding:0 4px;font-size:13px;font-weight:500;letter-spacing:-.02em;transition:background-color .25s,color .25s,border-color .25s,opacity .3s}
 #topbar button:hover{border-color:#6fdcff}
 #topbar:not(.ready) .tab{opacity:.5}
 /* 로비 버튼: --k(0~1)는 로비 쪽으로 스크롤한 정도 */
@@ -64,6 +64,8 @@ body.voice-wait #card .listen{display:block}
 /* 전시장 안에서는 어두운 유리 */
 #tools button,#card{transition:background-color .5s,color .5s,opacity .45s,transform .6s cubic-bezier(.16,1,.3,1)}
 body.inhall #tools button{background:rgba(8,20,42,.58);color:#dcefff;box-shadow:none}
+/* 전시장은 바탕이 어두워 흐림 효과가 거의 보이지 않으므로, 계산이 드는 효과를 끈다 */
+body.inhall #tools button,body.inhall #card{backdrop-filter:none;-webkit-backdrop-filter:none}
 #card{background:rgba(6,16,36,.62);color:#e8f4ff;border:1px solid rgba(120,200,255,.24)}
 #card p{color:#d4e6fa}
 #card .how{color:#7fe4ff}

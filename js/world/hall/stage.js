@@ -27,7 +27,7 @@ const Stage = {
       B.add(new THREE.TorusGeometry(.067,.004,8,48), blue, 0,h*.72,0, PI/2);
       B.flush(pillar);
       /* 기둥에서 발표물로 비추는 빛 */
-      const beamMat = additive('#4fc8ff', .22, beamTex); beamMat.side = THREE.DoubleSide;
+      const beamMat = additive('#4fc8ff', .22, beamTex); beamMat.side = THREE.DoubleSide; beamMat.forceSinglePass = true;
       mesh(pillar, new THREE.CylinderGeometry(.5,.075,.72,48,1,true), beamMat, 0,h+.4,0);
       const glow = additive('#7fe4ff', .4);
       plane(pillar, .55,.55, glow, 0,h+.055,0, -PI/2);
@@ -102,11 +102,13 @@ const Stage = {
 };
 function buildHall(){
   const hall = new THREE.Group(); scene.add(hall);
-  const corridor = buildCorridor(hall);
+  const passage = new THREE.Group(); hall.add(passage); hallMirrorHide.push(passage);
+  const corridor = buildCorridor(passage);
   const room = new THREE.Group(); room.position.set(HALL.x, HALL.y, HALL.z); room.rotation.y = HALL.yaw; hall.add(room);
-  buildDome(room); buildDais(room); buildEntryWay(room);
-  Stage.build(room);
+  const deep = new THREE.Group(); room.add(deep);            // 단상과 발표물: 로비에서는 가려져 보이지 않는다 (app.js)
+  buildDome(room); buildDais(deep); buildEntryWay(room);
+  Stage.build(deep);
   tickers.push({ zone:1, fn:(dt) => { Stage.update(dt, clockT); if (hallSign) hallSign.opacity = .85*(1 - Stage.focus); corridor.cap.visible = STATE.zone >= .6; } });
   reflectHidden.push(hall);                                  // 로비 바닥 반사에는 전시장을 그리지 않는다
-  return { hall, near:corridor.near };
+  return { hall, near:corridor.near, deep };
 }

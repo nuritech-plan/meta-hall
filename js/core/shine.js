@@ -47,7 +47,7 @@ function glassMat(o={}){
       alpha:v(o.alpha,.08), rim:v(o.rim,.5), shine:v(o.shine,.7), scan:v(o.scan,0), time:TIME },
     vertexShader:GLASS_VERT, fragmentShader:GLASS_FRAG, transparent:true, depthWrite:false,
     side: o.side === undefined ? THREE.FrontSide : o.side, blending: o.add ? THREE.AdditiveBlending : THREE.NormalBlending });
-  m.toneMapped = false; return m;
+  m.toneMapped = false; m.forceSinglePass = true; return m;
 }
 /* 가운데가 밝고 가장자리로 사라지는 빛 방울 */
 const halo = (parent, r, color, a, x=0,y=0,z=0) => mesh(parent, new THREE.SphereGeometry(r,24,16), glassMat({ color, edge:color, alpha:a, rim:-a, shine:0, add:true }), x,y,z);

@@ -1,11 +1,10 @@
 'use strict';
 /* 렌더러, 카메라, 반사용 환경 */
-let sun, floorFx, hallFx, mirrorRT, mirrorCam, shadowSpot, lamps = [], hemi, reflectOn = !MOBILE, ratio;
+let sun, floorFx, hallFx, mirrorRT, mirrorCam, shadowSpot, lamps = [], hemi, reflectOn = !MOBILE;
 
 function setupRenderer(){
   renderer = new THREE.WebGLRenderer({ canvas:$('#gl'), antialias:true, powerPreference:'high-performance' });
-  ratio = Math.min(devicePixelRatio || 1, MOBILE ? 1.5 : 1.75);
-  renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight, false);
+  renderer.setPixelRatio(Perf.pixelRatio()); renderer.setSize(innerWidth, innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;

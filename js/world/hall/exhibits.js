@@ -94,16 +94,17 @@ const MODELS = {
     const S = new THREE.Group(); S.scale.setScalar(.88); g.add(S);
     const sunM = basic({ map:planetTex('#ffb229', ['#fff0a8','#ff7a1c','#ffd24a'], 26) }); sunM.toneMapped = false;
     ball(S, .095, sunM, 0,0,0); halo(S, .15, '#ffb030', .75); halo(S, .25, '#ff7a20', .3);
-    const line = glowMat('#34558c',1);
+    const line = glowMat('#34558c',1), orbits = new Batch();
     const list = [[.15,.016,['#8d8079','#c9bcb0','#5d544f'],1.6],[.2,.023,['#e8c27a','#fff0c4','#b8863c'],1.2],[.25,.025,['#2f7dff','#e8f4ff','#2f9a5c'],1.0],[.3,.02,['#d8603a','#f09a68','#8c3620'],.8],
       [.37,.052,['#caa278','#f4e4cc','#96663c'],.45],[.43,.043,['#d8c488','#f8eec0','#a08c50'],.34],[.49,.032,['#6fd0dc','#c4f4f8','#3a94ac'],.24],[.55,.031,['#3a5ce0','#8fb4ff','#243a98'],.19]];
     const planets = list.map(([r,size,c,v],i) => {
-      mesh(S, new THREE.TorusGeometry(r,.0022,6,160), line).rotation.x = PI/2;
+      orbits.add(new THREE.TorusGeometry(r,.0022,6,160), line, 0,0,0, PI/2);
       const t = planetTex(c[0], [c[1],c[2]], 18);
       const p = ball(S, size, std({ map:t, emissive:new THREE.Color('#ffffff'), emissiveMap:t, emissiveIntensity:.45, roughness:.35, metalness:.35, envMap:ENV_SPACE }), r,0,0);
       if (i === 5) mesh(p, new THREE.TorusGeometry(size*1.7,.007,6,64), gem('#e6d39a',.5)).rotation.x = PI/2 - .35;
       return { p, r, v, a:i*2.1 };
     });
+    orbits.flush(S);
     /* 새 행성: 기울어진 먼 궤도 */
     const O = new THREE.Group(); O.rotation.set(.28,0,.2); S.add(O);
     mesh(O, new THREE.TorusGeometry(.68,.0045,8,180), glowMat('#2fe0b8',1)).rotation.x = PI/2;

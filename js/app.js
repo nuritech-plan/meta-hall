@@ -1,6 +1,6 @@
 'use strict';
 /* 시작과 매 장면 갱신 */
-let prevT = 0, clockT = 0, shift = 0, androidShadow = null, needsDraw = true, away = false, greeted = false, lobbyFov = 50, hallFov = 50;
+let deep = null, prevT = 0, clockT = 0, shift = 0, androidShadow = null, needsDraw = true, away = false, greeted = false, lobbyFov = 50, hallFov = 50;
 
 /* 접수원 자리. 세로 화면은 왼쪽에 말풍선이 들어갈 폭이 생기도록 가운데 쪽에 선다 */
 function placeAndroid(){
@@ -9,7 +9,7 @@ function placeAndroid(){
   android.root.position.x = x; if (androidShadow) androidShadow.position.x = x;
 }
 function resize(){
-  renderer.setSize(innerWidth, innerHeight, false);
+  renderer.setPixelRatio(Perf.pixelRatio()); renderer.setSize(innerWidth, innerHeight, false);
   const a = innerWidth/innerHeight; camera.aspect = a;
   /* 시야각이 좁을수록 크게 보인다. 휴대폰(세로, 낮은 가로)은 좁혀서 크게 */
   lobbyFov = a < 1 ? Math.min(70, 2*Math.atan(Math.tan(25*DEG)/a)/DEG) : innerHeight <= 520 ? 43 : a < 1.4 ? 58 : 50;
@@ -18,7 +18,7 @@ function resize(){
   camera.fov = lobbyFov;
   camera.updateProjectionMatrix();
   placeAndroid(); Banners.place(); Reception.layout();
-  const s = renderer.getPixelRatio()*.5;
+  const s = Math.min(.45, 720/innerWidth);      // 반사는 흐리게 보이므로 작게 그린다
   mirrorRT.setSize(Math.max(2,Math.round(innerWidth*s)), Math.max(2,Math.round(innerHeight*s)));
   Reception.size = null; needsDraw = true;
 }
@@ -27,7 +27,7 @@ function frame(now){
   const raw = (now - prevT)/1000, dt = Math.min(raw || .016, .05); prevT = now; clockT += dt;
   if (document.hidden) return;
   step(dt);
-  if (!Modal.isOpen) Perf.sample(raw, clockT);
+  if (!Modal.isOpen) Perf.sample(raw);
 }
 function step(dt){
   const P = NAV.active.update(dt, Input.held); STATE.zone = P.zf; TIME.value = REDUCED ? 0 : clockT;
@@ -63,6 +63,7 @@ function step(dt){
 
   applyLights(P.zf);
   zones[0].forEach(o => o.visible = P.zf < .6); zones[1].forEach(o => o.visible = P.zf > .002 || intro > 4);
+  deep.visible = camera.position.z < -1.5 || P.zf > .5;          // 단상과 발표물은 로비에서는 통로 바닥에 가려 보이지 않는다
   android.update(dt, clockT, clamp((Input.mouse.x + .35)*.8,-1,1)*par, Input.mouse.y*par);
   tickers.forEach(t => { if (Math.abs(t.zone - P.zf) < .98) t.fn(dt); });
 
@@ -77,7 +78,7 @@ function step(dt){
 
   if (Modal.isOpen && !needsDraw) return;          // 크게 보기 창이 덮고 있으면 다시 그리지 않는다
   needsDraw = false;
-  if (P.zf < .6 && Perf.shadowDue(android.bowing)) renderer.shadowMap.needsUpdate = true;
+  if (P.zf < .6 && !NAV.active.trip && Perf.shadowDue(android.bowing)) renderer.shadowMap.needsUpdate = true;     // 걷는 동안은 그대로 둔다
   /* 반사: 로비에서는 바닥, 전시장에 올라서면 단상 */
   const mirror = !reflectOn ? null : P.zf < .5 ? false : P.zf > .9 ? true : null;
   if (mirror === null) floorFx.visible = hallFx.visible = false; else renderMirror(mirror);
@@ -122,7 +123,7 @@ async function boot(){
     androidShadow = contactShadow(lobby,-.95,-2.36,.9,.7,.4);
     await progress(66,'우주의 유리 돔을 짓고 있습니다');
     Banners.build(lobby);
-    const { hall, near } = buildHall(); await progress(90,'발표물을 올리고 있습니다');
+    const { hall, near, deep: stageDeep } = buildHall(); deep = stageDeep; await progress(90,'발표물을 올리고 있습니다');
     zones.push([lobby, shell, near],[hall]);     // 로비 쪽은 전시장에 들어서면 그리지 않는다
     await within(Promise.all(pendingImages), 6000);
     await progress(95,'조명을 켜고 있습니다');

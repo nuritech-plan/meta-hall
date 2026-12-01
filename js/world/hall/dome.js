@@ -18,7 +18,7 @@ function buildSky(g){
     for (let i=0;i<3600;i++){ const u = rnd(W); x.fillStyle = `rgba(190,210,255,${rnd(.04,.3)})`; x.fillRect(u, band(u) + rnd(-110,110)*rnd(), 1.1, 1.1); }
   });
   const sm = basic({ map:tex(c), side:THREE.BackSide, depthWrite:false }); sm.toneMapped = false;
-  mesh(g, new THREE.SphereGeometry(240,64,32), sm).renderOrder = -10;
+  mesh(g, new THREE.SphereGeometry(240,64,32), sm).renderOrder = 10;       // 다른 물체를 그린 뒤, 비어 있는 곳만
   const tint = ['#ffffff','#bcd4ff','#9fc4ff','#ffe7c4','#d9c8ff'].map(h => new THREE.Color(h));
   for (const [n,size,lo,hi] of [[2600,1.2,.18,.7],[520,1.9,.35,.85],[70,3,.7,1]]){
     const pos = [], col = [];
@@ -64,7 +64,7 @@ function shellMaterial(){
         gl_FragColor = vec4(mix(vec3(0.05,0.17,0.55), vec3(0.4,0.65,1.0), glare), a);
         #include <colorspace_fragment>
       }`,
-    transparent:true, depthWrite:false, side:THREE.DoubleSide });
+    transparent:true, depthWrite:false, side:THREE.DoubleSide, forceSinglePass:true });
   m.toneMapped = false; return m;
 }
 /* ── 금속 골조: 삼각형으로 엮은 지오데식. 위로 갈수록 어둠에 묻힌다 ── */
@@ -101,9 +101,10 @@ function buildFrame(g){
 
 let hallSign = null;          // 맞은편의 전시관 이름. 발표물을 크게 볼 때는 흐리게 한다
 function buildDome(g){
-  buildSky(g);
+  const sky = new THREE.Group(); g.add(sky); hallMirrorHide.push(sky);
+  buildSky(sky);
   buildFrame(g);
-  mesh(g, shellGeometry(), shellMaterial()).renderOrder = -5;
+  const shell = mesh(g, shellGeometry(), shellMaterial()); shell.renderOrder = -5; hallMirrorHide.push(shell);
   /* 입구 맞은편의 전시관 이름 */
   const tc = canvas(2048,512,(x,W,H)=>{
     x.save(); x.shadowColor = 'rgba(70,170,255,.9)'; x.shadowBlur = 40;
@@ -124,7 +125,7 @@ function flatRing(g, r, tube, mat, y){ const m = mesh(g, new THREE.TorusGeometry
 
 function buildDais(g){
   const d = new THREE.Group(); g.add(d); hallMirrorHide.push(d);
-  const top = phy({ color:'#050912', metalness:.9, roughness:.16, envMap:ENV_SPACE, envMapIntensity:.24, clearcoat:1 });
+  const top = std({ color:'#050912', metalness:.9, roughness:.14, envMap:ENV_SPACE, envMapIntensity:.3 });
   const side = metal('#26344f', { roughness:.3, envMapIntensity:.8 });
   const cyan = glowMat('#1c9cc4', 1), blue = glowMat('#1a48b4', 1), faint = glowMat('#143a68', 1);
   const h = HALL.daisH, R = HALL.daisR;
@@ -138,25 +139,29 @@ function buildDais(g){
 }
 
 function buildEntryWay(g){
-  /* 내리막길: 전시장 좌표에서 만든다 */
+  /* 내리막길: 전시장 좌표에서 만든다. 재질별로 합쳐서 한 번에 그린다 */
+  const e = new THREE.Group(); g.add(e); hallMirrorHide.push(e);
   const deckM = phy({ color:'#0c1424', metalness:.85, roughness:.26, envMap:ENV_SPACE, envMapIntensity:.45, side:THREE.DoubleSide });
   const under = metal('#141d30', { roughness:.4, envMapIntensity:.5, side:THREE.DoubleSide });
   const cyan = glowMat('#1c9cc4', 1), rail = metal('#8ea4c8', { roughness:.16, envMapIntensity:1.1 }), post = metal('#33425f', { envMapIntensity:.8 });
   const glass = glassMat({ color:'#2a5a98', edge:'#a8d4ff', alpha:.035, rim:.24, shine:.45, side:THREE.DoubleSide });
+  const step = glowMat('#14688a',1);
   const { rampTop:z1, rampFoot:z0 } = HALL, top = -HALL.y, W = RAMP_W/2;
   const yAt = z => top*(z - z0)/(z1 - z0);
-  mesh(g, surf(1,24,(u,v) => { const z = lerp(z0,z1,v); return [lerp(W,-W,u), yAt(z)+.012, z]; }), deckM);
-  mesh(g, surf(1,24,(u,v) => { const z = lerp(z0,z1,v); return [lerp(-W,W,u), Math.max(yAt(z)-.22,.002), z]; }), under);
+  const B = new Batch();
+  B.add(surf(1,24,(u,v) => { const z = lerp(z0,z1,v); return [lerp(W,-W,u), yAt(z)+.012, z]; }), deckM);
+  B.add(surf(1,24,(u,v) => { const z = lerp(z0,z1,v); return [lerp(-W,W,u), Math.max(yAt(z)-.22,.002), z]; }), under);
   for (const s of [-1,1]){
-    const line = (dy, r, mat) => { const pts = []; for (let i=0;i<=12;i++){ const z = lerp(z0,z1,i/12); pts.push(V3(s*W, yAt(z)+dy, z)); } mesh(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, r, 8, false), mat); };
+    const line = (dy, r, mat) => { const pts = []; for (let i=0;i<=12;i++){ const z = lerp(z0,z1,i/12); pts.push(V3(s*W, yAt(z)+dy, z)); } B.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, r, 8, false), mat); };
     line(.04,.022,cyan); line(1.02,.03,rail);
-    mesh(g, surf(1,24,(u,v) => { const z = lerp(z0,z1,v); return [s*W, yAt(z)+lerp(.05,1.0,u), z]; }), glass);
-    mesh(g, surf(1,24,(u,v) => { const z = lerp(z0,z1,v); return [s*W, lerp(Math.max(yAt(z)-.22,.002), yAt(z)+.012, u), z]; }), under);
-    for (let i=1;i<=12;i++){ const z = lerp(z0,z1,i/12.5); mesh(g, new THREE.CylinderGeometry(.014,.014,1.0,8), rail, s*W, yAt(z)+.52, z); }
-    for (const z of [31,37,43,49]) mesh(g, new THREE.CylinderGeometry(.09,.13,Math.max(yAt(z)-.2,.1),16), post, s*(W-.35), yAt(z)/2-.1, z);
+    B.add(surf(1,24,(u,v) => { const z = lerp(z0,z1,v); return [s*W, yAt(z)+lerp(.05,1.0,u), z]; }), glass);
+    B.add(surf(1,24,(u,v) => { const z = lerp(z0,z1,v); return [s*W, lerp(Math.max(yAt(z)-.22,.002), yAt(z)+.012, u), z]; }), under);
+    for (let i=1;i<=12;i++){ const z = lerp(z0,z1,i/12.5); B.add(new THREE.CylinderGeometry(.014,.014,1.0,8), rail, s*W, yAt(z)+.52, z); }
+    for (const z of [31,37,43,49]) B.add(new THREE.CylinderGeometry(.09,.13,Math.max(yAt(z)-.2,.1),16), post, s*(W-.35), yAt(z)/2-.1, z);
   }
-  for (let i=1;i<16;i++){ const z = lerp(z0,z1,i/16), m = mesh(g, new THREE.BoxGeometry(RAMP_W*.62,.006,.035), glowMat('#14688a',1), 0, yAt(z)+.022, z); m.rotation.x = -Math.atan(top/(z1-z0)); }
-  mesh(g, new THREE.BoxGeometry(RAMP_W,.2,1.5), deckM, 0, top-.112, z1+.74);        // 위쪽 발판
+  for (let i=1;i<16;i++){ const z = lerp(z0,z1,i/16); B.add(new THREE.BoxGeometry(RAMP_W*.62,.006,.035), step, 0, yAt(z)+.022, z, -Math.atan(top/(z1-z0))); }
+  B.box(RAMP_W,.2,1.5, deckM, 0, top-.112, z1+.74);                  // 위쪽 발판
+  B.flush(e);
 }
 /* 로비 오른쪽 입구에서 돔으로 이어지는 통로 (전체 좌표). 안으로 갈수록 어두워진다.
    near 는 돔 밖의 로비 쪽 세 칸, cap 은 전시장에서 뒤돌아 볼 때 통로 안을 어둠으로 막는 면 */
@@ -168,8 +173,8 @@ function buildCorridor(g){
   const B = new Batch();
   tones.forEach(([color,env,light],i) => {
     const mid = z0 - (i+.5)*step, own = i < 2 ? {} : { envMap:ENV_SPACE };
-    const wall = phy({ color, metalness:.75, roughness:.3, clearcoat:.5, envMapIntensity:env, ...own });
-    const floor = phy({ color:new THREE.Color(color).multiplyScalar(.55), metalness:.8, roughness:.14, envMapIntensity:env*.7, ...own });
+    const wall = std({ color, metalness:.75, roughness:.28, envMapIntensity:env*1.1, ...own });
+    const floor = std({ color:new THREE.Color(color).multiplyScalar(.55), metalness:.8, roughness:.14, envMapIntensity:env*.75, ...own });
     const rib = metal(new THREE.Color(color).multiplyScalar(1.35), { roughness:.18, envMapIntensity:env*1.3 });
     const line = glowMat('#35d6e8', light);
     B.box(3.1,.1,step, floor, 5.45,-.052,mid);

@@ -49,9 +49,8 @@ function buildCanopy(g){
   });
   buildChandelier(g);
 }
-/* 펜던트: 물결 모양으로 매달린 유리 막대와 수정 구슬 */
+/* 펜던트: 물결 모양으로 매달린 유리 막대 */
 function buildChandelier(g){
-  const crystal = metal('#d4f2ff', { roughness:.05, iridescence:.8, iridescenceIOR:1.8, envMapIntensity:2.2, emissive:new THREE.Color('#2a7ea0'), emissiveIntensity:.25 });
   const chrome = metal('#c9d6e6', { roughness:.14 });
   const glass = [glassMat({ color:'#27b4d6', edge:'#0b5f92', alpha:.34, rim:.55, shine:1.3, side:THREE.DoubleSide }),
     glassMat({ color:'#a8dcf4', edge:'#2f74b6', alpha:.26, rim:.62, shine:1.3, side:THREE.DoubleSide })];
@@ -63,8 +62,6 @@ function buildChandelier(g){
     const prism = new THREE.CylinderGeometry(.022,.022,len,6,1,false).toNonIndexed(); prism.computeVertexNormals();        // 각진 유리 막대
     G.add(prism, glass[i%2], x,y-len/2,z, 0,i*.35,0);
     W.add(new THREE.CylinderGeometry(.0035,.0035,len*.86,8), i%2 ? M.cyan : M.light, x,y-len/2,z);
-    const drop = new THREE.OctahedronGeometry(.027,0); drop.scale(1,1.55,1);
-    R.add(drop, crystal, x,y-len-.05,z, 0,i*.5,0);
   }
   R.flush(g); W.flush(g); G.flush(g);
   decal(g, 3.0,.8, additive('#8fdcff',.12), -.0,3.1,-1.66, 0);

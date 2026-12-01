@@ -12,8 +12,8 @@ function setupReflection(){
         vec2 uv = vP.xy / vP.w;
         float g = sin(vW.x*37.0+sin(vW.z*23.0))*sin(vW.z*41.0)*0.0006;
         vec3 c = vec3(0.0);
-        for (int i=-2;i<=2;i++) for (int j=-2;j<=2;j++) c += texture2D(map, uv + vec2(float(i)*0.0022+g, float(j)*0.0042)).rgb;
-        c /= 25.0;
+        for (int i=-1;i<=1;i++) for (int j=-2;j<=2;j++) c += texture2D(map, uv + vec2(float(i)*0.0034+g, float(j)*0.0042)).rgb;
+        c /= 15.0;
         vec3 v = normalize(cameraPosition - vW);
         float f = mix(0.13, 0.62, pow(1.0 - clamp(v.y,0.0,1.0), 2.6)) * strength;
         gl_FragColor = vec4(c, f);

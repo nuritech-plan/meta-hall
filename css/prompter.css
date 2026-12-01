@@ -1,7 +1,7 @@
 /* 설명창(프롬프터): 오른쪽 아래. 평소에는 비치고, 누르고 있으면(.hold) 불투명해진다 */
 #prompter{position:fixed;z-index:6;right:var(--gr);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:min(360px,28vw);height:min(440px,calc(100% - var(--menu-end) - env(safe-area-inset-bottom,0px) - 26px));display:flex;flex-direction:column;
-  color:#eef6ff;background:rgba(6,18,40,.42);border:1px solid rgba(95,216,255,.38);border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:ns-resize;
-  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);transition:background-color .22s,border-color .22s;animation:newsin .5s cubic-bezier(.16,1,.3,1) both}
+  color:#eef6ff;background:rgba(6,18,40,.5);border:1px solid rgba(95,216,255,.38);border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:ns-resize;
+  transition:background-color .22s,border-color .22s;animation:newsin .5s cubic-bezier(.16,1,.3,1) both}
 #prompter[hidden]{display:none}
 #prompter.hold{background:rgba(6,18,40,.97);border-color:#5fd8ff}
 #prompter header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:13px 16px 10px;border-bottom:1px solid rgba(140,200,255,.22)}

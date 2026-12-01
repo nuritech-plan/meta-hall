@@ -16,7 +16,7 @@ const Tour = {
     if (i === target){ if (!this.trip){ Look.yaw = yaw; Look.recenter = true; } return; }
     Look.recenter = false; Stage.clear();
     const d = Math.abs(i - this.pos);
-    this.trip = { from:this.pos, to:i, t:0, dur: REDUCED ? .001 : 1.6 + d*7.4, yaw, pitch:Look.pitch };
+    this.trip = { from:this.pos, to:i, t:0, dur: REDUCED ? .001 : .8 + d*3.7, yaw, pitch:Look.pitch };
     bus.emit('depart', i);
   },
   /* 스크롤 입력을 게이지에 쌓고, 가득 차면 한 칸 이동 */
