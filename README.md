@@ -28,7 +28,7 @@ GitHub Pages(https) 주소에서 열면 앱처럼 설치할 수 있습니다.
 
 파일을 새로 올리거나 관리 페이지에서 저장하면, 설치한 앱도 연결된 상태에서 새 내용을 받습니다.
 연결이 없으면 마지막으로 받은 화면을 보여 줍니다. 아이콘 그림(`icons/`)이나 보관 방식(`sw.js`)을 바꿀 때는
-`sw.js` 의 `CACHE` 번호(`metaoffice-v1`)를 올리세요. 앱 이름은 `manifest.webmanifest` 에서 바꿉니다.
+`sw.js` 의 `CACHE` 번호(`metahall-v1`)를 올리세요. 앱 이름은 `manifest.webmanifest` 에서 바꿉니다.
 
 ## 2. 내용 등록 (관리 페이지)
 

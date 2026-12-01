@@ -5,7 +5,7 @@
    브라우저는 화면을 한 번 누르기 전에는 소리를 막으므로(마우스 휠 스크롤은 누른 것으로 치지 않는다),
    그 전의 안내는 기다렸다가 첫 누름 때, 아직 같은 곳에 있으면 들려준다. */
 const Voice = {
-  KEY:'metaoffice.voice', on:true, unlocked:false, waiting:null,
+  KEY:'metahall.voice', on:true, unlocked:false, waiting:null,
   load(){ try { this.on = localStorage.getItem(this.KEY) !== 'off'; } catch (err){} },
   toggle(){
     this.on = !this.on; if (!this.on) this.stop();
@@ -32,9 +32,11 @@ const Voice = {
     }
     return out;
   },
+  /* 소리로 읽을 때만 바꿔 읽는 말 (화면의 글은 그대로). 영어로 둔 'Meta Hall'은 '메다 홀'처럼 흘려 읽는 음성이 있다 */
+  spoken(text){ return text.replace(/meta\s*hall/gi, '메타 홀'); },
   speak(text){
     speechSynthesis.cancel();
-    for (const part of this.split(text)){ const s = new SpeechSynthesisUtterance(part); s.lang = 'ko-KR'; s.rate = .96; s.pitch = 1.15; speechSynthesis.speak(s); }
+    for (const part of this.split(this.spoken(text))){ const s = new SpeechSynthesisUtterance(part); s.lang = 'ko-KR'; s.rate = .96; s.pitch = 1.15; speechSynthesis.speak(s); }
   },
   unlock(){
     if (this.unlocked || !window.speechSynthesis || (navigator.userActivation && !navigator.userActivation.isActive)) return;

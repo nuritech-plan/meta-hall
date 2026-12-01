@@ -4,7 +4,7 @@
    - 올린 사진, 버전이 정해진 라이브러리, 글꼴: 한 번 받으면 보관한 것을 사용
    - 관리 페이지(admin/)와 GitHub 통신은 건드리지 않는다
    보관 방식을 바꾸면 CACHE 의 번호를 올린다 */
-const CACHE = 'metaoffice-v1';
+const CACHE = 'metahall-v1';
 const HOME = new URL('./', self.location).href;
 const FIXED_HOSTS = ['cdn.jsdelivr.net','fonts.gstatic.com'];
 
@@ -23,7 +23,7 @@ const good = res => res && res.status === 200 && res.type !== 'opaque';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
-  for (const name of await caches.keys()) if (name.startsWith('metaoffice-') && name !== CACHE) await caches.delete(name);
+  for (const name of await caches.keys()) if (name.startsWith('metahall-') && name !== CACHE) await caches.delete(name);
   await self.clients.claim();
 })()));
 

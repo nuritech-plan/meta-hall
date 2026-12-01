@@ -2,7 +2,7 @@
 /* 비밀번호 금고: GitHub 접근 키를 비밀번호로 암호화해 보관한다 (PBKDF2-SHA256 + AES-256-GCM).
    비밀번호 자체는 어디에도 저장하지 않는다. 비밀번호가 틀리면 금고가 열리지 않는다. */
 const Vault = {
-  ITERATIONS: 600000, KEY: 'metaoffice.admin.vault',
+  ITERATIONS: 600000, KEY: 'metahall.admin.vault', OLD_KEY: 'metaoffice.admin.vault',     // OLD_KEY: 예전 이름으로 저장한 것도 계속 쓴다
   b64(bytes){ let s = ''; for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b); return btoa(s); },
   unb64(str){ return Uint8Array.from(atob(str), c => c.charCodeAt(0)); },
   async key(password, salt, iterations){
@@ -25,11 +25,11 @@ const Vault = {
   async find(){
     const found = [];
     try { const r = await fetch('vault.json', { cache:'no-store' }); if (r.ok){ const v = await r.json(); if (this.valid(v)) found.push(v); } } catch (err){}
-    try { const v = JSON.parse(localStorage.getItem(this.KEY)); if (this.valid(v)) found.push(v); } catch (err){}
+    try { const v = JSON.parse(localStorage.getItem(this.KEY) || localStorage.getItem(this.OLD_KEY)); if (this.valid(v)) found.push(v); } catch (err){}
     return found;
   },
-  saveLocal(v){ try { localStorage.setItem(this.KEY, JSON.stringify(v)); return true; } catch (err){ return false; } },
-  clearLocal(){ try { localStorage.removeItem(this.KEY); } catch (err){} },
+  saveLocal(v){ try { localStorage.setItem(this.KEY, JSON.stringify(v)); localStorage.removeItem(this.OLD_KEY); return true; } catch (err){ return false; } },
+  clearLocal(){ try { localStorage.removeItem(this.KEY); localStorage.removeItem(this.OLD_KEY); } catch (err){} },
   /* 쓸 수 없는 비밀번호면 이유를 돌려준다. shared: 저장소(공개)에 금고를 두는 경우 */
   problem(password, shared, banned=[]){
     const p = password.normalize('NFC'), chars = [...p], min = shared ? 12 : 8;
