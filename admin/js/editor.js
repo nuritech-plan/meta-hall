@@ -45,7 +45,8 @@ function postFields(n){
   const hide = el('input', { type:'checkbox', checked:n.hidden, onchange:() => { n.hidden = hide.checked; touched(); } });
   return [field('날짜', n, 'date', { type:'date' }), field('제목', n, 'title', { max:100 }), field('내용', n, 'body', { area:true, max:3000 }),
     field('연결 주소 (선택)', n, 'link', { max:800, placeholder:'https://forms.gle/…' }), field('연결 버튼 이름 (선택)', n, 'linkLabel', { max:40, placeholder:'신청서 작성하기' }),
-    el('label', {}, hide, '홈페이지에서 숨기기')];
+    el('label', {}, hide, '홈페이지에서 숨기기'),
+    el('p', { class:'hint' }, '숨겨도 저장한 파일에는 남아 누구나 볼 수 있습니다. 공개하면 안 되는 내용은 쓰지 마세요.')];
 }
 function postView(){
   const list = Editor.draft.news;
@@ -168,7 +169,7 @@ async function openEditor(gh){
   Editor.panel = el('section', { class:'panel' });
   const tabs = el('nav', { class:'tabs' }, TABS.map(([id,name]) => el('button', { type:'button', 'data-tab':id, 'aria-selected':String(id === Editor.tab), onclick:() => {
     Editor.tab = id; tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === id))); render(); scrollTo(0,0); } }, name)));
-  $app.replaceChildren(el('header', { class:'top' }, el('div', { class:'in' }, el('b', {}, '전시장 관리'),
+  $app.replaceChildren(el('header', { class:'top' }, el('div', { class:'in' }, el('b', {}, 'Meta Hall 관리'),
     el('a', { class:'btn', href:'../', target:'_blank', rel:'noopener' }, '홈페이지 보기'), Editor.saveButton,
     el('button', { type:'button', onclick:() => { if (!Editor.dirty || confirm('저장하지 않은 변경이 사라집니다. 잠글까요?')){ Editor.dirty = false; location.reload(); } } }, '잠그기'),
     Editor.status)), tabs, Editor.panel);

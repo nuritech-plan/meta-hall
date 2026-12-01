@@ -64,13 +64,13 @@ function setupScreen(canGoBack){
     el('label', {}, '새 비밀번호', pw), el('label', {}, '새 비밀번호 다시', pw2),
     el('p', { class:'hint' }, '서로 관계없는 낱말 네다섯 개를 이어 쓰면 외우기 쉽고 안전합니다. 다른 곳에서 쓰는 비밀번호는 쓰지 마세요.'),
     place.box, el('div', { class:'row' }, button, canGoBack && el('button', { type:'button', onclick:start }, '돌아가기')), msg);
-  $app.replaceChildren(el('div', { class:'box' }, el('h1', {}, '관리 페이지 처음 설정'),
+  $app.replaceChildren(el('div', { class:'box' }, el('h1', {}, 'Meta Hall 관리 · 처음 설정'),
     el('p', { class:'hint' }, '한 번만 하면 됩니다. 이후에는 비밀번호만 입력합니다.'), form));
 }
 function unlockScreen(vaults){
   const msg = el('p', { class:'msg', role:'status' }), pw = el('input', { type:'password', autocomplete:'current-password', required:true });
   const button = el('button', { type:'submit', class:'primary' }, '열기');
-  $app.replaceChildren(el('div', { class:'box' }, el('h1', {}, '전시장 관리'),
+  $app.replaceChildren(el('div', { class:'box' }, el('h1', {}, 'Meta Hall 관리'),
     el('form', { onsubmit:async e => {
       e.preventDefault(); button.disabled = true; say(msg, '확인하는 중입니다…');
       let data = null;
@@ -100,6 +100,8 @@ function securityView(){
       el('div', { class:'row' }, el('button', { type:'button', onclick:() => { Vault.clearLocal(); say(msg, '이 브라우저에 저장한 암호 파일을 지웠습니다.', 'ok'); } }, '이 브라우저에서 지우기'))))];
 }
 async function start(){
+  /* 다른 페이지가 이 화면을 속에 넣어, 모르게 누르도록 유도하지 못하게 한다 */
+  if (window.top !== window.self) return $app.replaceChildren(el('div', { class:'box' }, el('h1', {}, '열 수 없습니다'), el('p', {}, '관리 페이지는 다른 페이지 안에서 열 수 없습니다. 주소창에 직접 입력해 열어 주세요.')));
   if (!window.crypto || !crypto.subtle) return $app.replaceChildren(el('div', { class:'box' }, el('h1', {}, '열 수 없습니다'), el('p', {}, '관리 페이지는 https 주소(예: GitHub Pages)에서 열어야 합니다.')));
   const vaults = await Vault.find();
   if (vaults.length) unlockScreen(vaults); else setupScreen(false);

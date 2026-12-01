@@ -5,6 +5,25 @@ const STAND = { w:.48, h:1.44, foot:.13, wide:.6, top:1.60 };      // 판(1:3) �
 const SCREEN = { x:1.05, y:1.585, z:-3.975, w:2.2, h:1.65 };         // 벽 디스플레이(4:3)의 중심과 크기
 const SLIDE_SEC = 4, SLIDE_MOVE = .5;                               // 한 장이 머무는 시간, 넘어가는 시간(초)
 
+/* 벽 디스플레이의 재질: 두 장을 옆으로 밀어 넘긴다. asp 는 화면의 가로세로 비 (16/9 면 잘라내지 않음) */
+function slideMaterial(ta, tb, asp){
+  const crop = asp > 16/9 ? new THREE.Vector2(1, (16/9)/asp) : new THREE.Vector2(asp/(16/9), 1);
+  return new THREE.ShaderMaterial({
+    uniforms:{ mapA:{value:ta}, mapB:{value:tb}, mixv:{value:0}, crop:{value:crop} },
+    vertexShader:`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader:`uniform sampler2D mapA; uniform sampler2D mapB; uniform float mixv; uniform vec2 crop; varying vec2 vUv;
+      void main(){
+        float x = vUv.x + mixv; bool nextImg = x > 1.0;
+        vec2 p = vec2(nextImg ? x - 1.0 : x, vUv.y);
+        p = (p - 0.5) * crop + 0.5;
+        vec4 c = nextImg ? texture2D(mapB, p) : texture2D(mapA, p);
+        float sheen = smoothstep(0.35, 1.0, vUv.y + vUv.x * 0.35 - 0.2) * 0.035;
+        gl_FragColor = vec4(c.rgb + sheen, 1.0);
+        #include <colorspace_fragment>
+      }`
+  });
+}
+
 const Banners = {
   stands:[], display:null,
   /* 베너 그림판. 사진은 가로폭에 맞춰 그린다 (content/store.js 의 drawBanner) */

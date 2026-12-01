@@ -36,7 +36,7 @@ const Vault = {
     if (chars.length < min) return `비밀번호는 ${min}자 이상이어야 합니다.`;
     if (new Set(chars).size < 6) return '같은 글자가 너무 많이 반복됩니다. 서로 다른 글자를 6가지 이상 써 주세요.';
     if (/^\d+$/.test(p)) return '숫자만으로는 만들 수 없습니다.';
-    const low = p.toLowerCase(), hit = ['nuritech','누리텍','password','qwer','1234',...banned].find(w => w && w.length >= 4 && low.includes(w.toLowerCase()));
+    const low = p.toLowerCase(), hit = ['nuritech','누리텍','metahall','meta hall','password','qwer','1234',...banned].find(w => w && w.length >= 4 && low.includes(w.toLowerCase()));
     return hit ? `짐작하기 쉬운 말("${hit}")은 넣지 말아 주세요.` : '';
   }
 };

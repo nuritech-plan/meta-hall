@@ -4,6 +4,8 @@ let sun, floorFx, hallFx, mirrorRT, mirrorCam, shadowSpot, lamps = [], hemi, ref
 
 function setupRenderer(){
   renderer = new THREE.WebGLRenderer({ canvas:$('#gl'), antialias:true, powerPreference:'high-performance' });
+  /* 휴대폰은 다른 앱을 쓰는 동안 3D 화면을 거둬 가기도 한다. 되돌아오면 반사에 쓰는 그림이 비어 있으므로 새로 불러온다 */
+  $('#gl').addEventListener('webglcontextrestored', () => location.reload());
   renderer.setPixelRatio(Perf.pixelRatio()); renderer.setSize(innerWidth, innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
