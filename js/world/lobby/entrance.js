@@ -12,7 +12,7 @@ function buildEntrance(g){
   B.box(3.1,.015,.02, M.cyan, 0,3.12,9.64);
   B.box(3.4,.006,.55, M.metal, 0,.003,9.5);
   B.flush(g);
-  /* 유리문 밖 풍경 (안에서 뒤돌아 볼 때): 박물관 앞뜰 */
+  /* 유리문 밖 풍경 (안에서 뒤돌아 볼 때): 앞뜰 */
   const out = canvas(1536,288,(x,W,H)=>{
     x.fillStyle = lin(x,0,0,0,H,['#9cc4e6','#dcebf3','#f1f4f4']); x.fillRect(0,0,W,H);
     for (let i=0;i<150;i++) blob(x, rnd(0,W), H*.76+rnd(-14,10), rnd(18,44), `${60+rnd(0,40)|0},${105+rnd(0,45)|0},${60+rnd(0,25)|0}`, .95);
@@ -21,7 +21,7 @@ function buildEntrance(g){
   });
   const om = basic({ map:tex(out) }); om.toneMapped = false;
   plane(g, 24,4.5, om, 0,2.2,16.9, 0,PI,0);
-  label(g, 3.2,.22, (x,W,H)=>text(x,'국립중앙박물관 · 가상 연구 발표전',W/2,H/2,H*.7,'#14233b',{f:F_SERIF,w:500,sp:H*.12,max:W*.95}), 0,3.26,9.635);
+  label(g, 3.2,.22, (x,W,H)=>text(x,'Meta Hall',W/2,H/2,H*.84,'#14233b',{f:F_EN,w:600,sp:H*.14,max:W*.95}), 0,3.26,9.635);
   const glass = phy({ color:'#dfeefa', transparent:true, opacity:.13, roughness:.04, metalness:0, envMapIntensity:1.6, depthWrite:false, side:THREE.DoubleSide });
   doors = [-1,1].map(s=>{
     const d = new THREE.Group(); d.position.set(s*.85, 0, 9.36); g.add(d);
@@ -31,7 +31,7 @@ function buildEntrance(g){
     F.box(.03,3.0,.045, M.metal, -.835,1.5,0); F.box(.03,3.0,.045, M.metal, .835,1.5,0);
     F.add(new THREE.CylinderGeometry(.016,.016,1.1,16), M.metal, -s*.7,1.35,.07);
     F.flush(d);
-    label(d, 1.3,.14, (x,W,H)=>text(x, s<0?'WELCOME TO':'RESEARCH EXPO', W/2,H/2,H*.6,'rgba(20,35,59,.8)',{f:F_EN,w:500,sp:H*.3,max:W}), 0,1.55,.006);
+    label(d, 1.3,.14, (x,W,H)=>text(x, s<0?'WELCOME TO':'META HALL', W/2,H/2,H*.6,'rgba(20,35,59,.8)',{f:F_EN,w:500,sp:H*.3,max:W}), 0,1.55,.006);
     return { g:d, s };
   });
 }

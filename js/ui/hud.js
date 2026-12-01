@@ -12,13 +12,13 @@ const HUD = {
     add('','h2',CONTENT.hall.title);
     if (CONTENT.hall.text) add('','p',CONTENT.hall.text);
     add('how','div','드래그해서 둘러보기 · 위로 스크롤하면 로비로');
-    add('note','div','가상 전시 · 국립중앙박물관과 관계없는 창작 내용입니다');
     add('listen','div','화면을 한 번 누르면 음성 안내가 나옵니다');
     box.classList.add('show');
   },
   update(zf){
     const trip = Tour.trip, intro = STATE.intro, away = Tour.at > 0 || !!trip, picked = Stage.selected;
     if (intro > 4.9) this.set('in', true, () => $('#menu').classList.add('in'));
+    this.set('inhall', zf > .5, v => document.body.classList.toggle('inhall', v));
     this.set('away', away, v => { $('#menu').classList.toggle('away', v); $('#topbar').classList.toggle('show', v); });
     this.set('meetBtn', !(intro > 4.9 && !away), v => $('#meet').hidden = v);
     this.set('card', !trip && Tour.at > 0 && picked < 0, v => this.card(v));

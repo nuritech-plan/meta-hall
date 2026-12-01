@@ -8,7 +8,7 @@ const Perf = {
     this.sum += raw; if (++this.count < 150) return;
     this.done = true; const fps = this.count/this.sum;
     if (fps < CONFIG.performance.liteFps){ this.slow = true; document.body.classList.add('lite'); }      // 안내창의 흐림 효과 끔
-    if (fps < CONFIG.performance.lowFps){ reflectOn = false; floorFx.visible = false; renderer.setPixelRatio(Math.min(ratio,1.1)); resize(); }
+    if (fps < CONFIG.performance.lowFps){ reflectOn = false; floorFx.visible = hallFx.visible = false; renderer.setPixelRatio(Math.min(ratio,1.1)); resize(); }
   },
   /* 그림자는 매번 다시 계산하지 않는다. 인사할 때는 매 장면, 평소(숨쉬기)에는 몇 장면에 한 번 */
   shadowDue(moving){ this.tick++; return this.tick < 30 || moving || this.tick % (this.slow ? 6 : 3) === 0; }
@@ -25,7 +25,7 @@ function warmUp(){
   });
   if (renderer.initTexture) textures.forEach(t => renderer.initTexture(t));
   renderer.shadowMap.needsUpdate = true;
-  if (reflectOn) renderMirror();
+  if (reflectOn) renderMirror(false);
   renderer.render(scene, camera);
   culled.forEach(o => o.frustumCulled = true);
 }

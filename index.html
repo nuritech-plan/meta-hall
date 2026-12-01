@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="국립중앙박물관을 배경으로 한 가상의 3D 세계 학술 연구 발표전">
-<title>세계 학술 연구 발표전 (가상 전시)</title>
+<meta name="description" content="Meta Hall — 세계 각국의 연구 성과를 만나는 가상 3D 전시">
+<title>Meta Hall · 세계 학술 연구 발표전</title>
 <!-- 웹앱: 홈 화면에 설치할 때 쓰는 정보와 아이콘 -->
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#06101f">
+<meta name="theme-color" content="#02050c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="연구 발표전">
+<meta name="apple-mobile-web-app-title" content="Meta Hall">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="css/main-banner.css">
 <link rel="stylesheet" href="css/banner.css">
 <link rel="stylesheet" href="css/prompter.css">
+<link rel="stylesheet" href="css/callouts.css">
 <link rel="stylesheet" href="css/responsive.css">
 <link rel="stylesheet" href="css/performance.css">
 </head>
@@ -30,7 +31,7 @@
 <canvas id="gl" aria-label="3D 가상 연구 발표 전시장"></canvas>
 <div id="track" aria-hidden="true"></div>
 
-<!-- 전시장에서 보이는 상단 버튼 줄: 로비로 돌아가기와 발표물 고르기 -->
+<!-- 전시장에서 보이는 오른쪽 세로 메뉴: 로비로 돌아가기와 발표물 고르기 -->
 <nav id="topbar" aria-label="발표물 고르기">
   <button id="brand" type="button" data-go="0" aria-label="로비로 이동">로비</button>
   <button class="tab" type="button" data-ex="0" aria-pressed="false">리만 가설</button>
@@ -43,7 +44,7 @@
 <div id="tools"><button id="meet" type="button" aria-pressed="false" hidden>알림</button><button id="sound" type="button" aria-label="음성 안내 끄기" title="음성 안내 끄기"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M3 9h4l5-4.5v15L7 15H3z"/><path class="wave" d="M15.5 9a4.3 4.3 0 0 1 0 6M18.3 6.3a8.2 8.2 0 0 1 0 11.4"/><path class="slash" d="M3.5 3.5l17 17"/></svg></button></div>
 
 <nav id="menu" aria-label="전시장 바로가기">
-  <button type="button" data-go="1"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 25a13 13 0 0 1 26 0M2 25h28M16 12v13M8 25c0-8 4-13 8-13s8 5 8 13M16 7v5"/></svg><strong>연구 발표 전시장</strong><span>RESEARCH DOME</span></button>
+  <button type="button" data-go="1"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 25a13 13 0 0 1 26 0M2 25h28M16 12v13M8 25c0-8 4-13 8-13s8 5 8 13M16 7v5"/></svg><strong>연구 발표 전시장</strong><span>META HALL</span></button>
 </nav>
 
 <aside id="card" aria-live="polite"></aside>
@@ -55,8 +56,10 @@
 <aside id="prompter" aria-labelledby="ptitle" hidden>
   <header><div><h2 id="ptitle"></h2><p id="pwho"></p></div><button id="pclose" type="button">닫기</button></header>
   <div id="pbody" data-scroll tabindex="0" aria-label="발표 설명"><div id="pinner"><div id="ptext"></div></div></div>
-  <footer>가상 전시 내용 · 위아래로 밀어 넘기기</footer>
+  <footer>위아래로 밀어 넘기기</footer>
 </aside>
+<!-- 크게 본 발표물에서 뻗는 설명선: ui/callouts.js -->
+<div id="callouts"><svg id="clines" aria-hidden="true"></svg><div id="clabels"></div></div>
 <!-- 슬라이드 베너(벽 디스플레이)의 조작 버튼 -->
 <div class="mb-hero" id="mbHero" role="group" aria-label="슬라이드 베너">
   <div class="mb-navi">
@@ -97,7 +100,7 @@
   <svg viewBox="0 0 26 26" aria-hidden="true"><path d="m4 4 18 18M22 4 4 22"/></svg></button>
   <a class="mb-viewer-link" id="mbViewLink" target="_blank" rel="noopener noreferrer" hidden></a>
 </div>
-<div id="loader"><b>RESEARCH DOME</b><div class="bar"><i id="prog"></i></div><small id="lmsg">가상 전시장의 문을 준비하고 있습니다</small></div>
+<div id="loader"><b>Meta Hall</b><div class="bar"><i id="prog"></i></div><small id="lmsg">가상 전시장의 문을 준비하고 있습니다</small></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" crossorigin="anonymous"></script>
 <!-- 아래 순서를 지켜야 한다: 앞 파일에서 만든 것을 뒤 파일이 쓴다 -->
@@ -107,6 +110,7 @@
 <script src="js/core/textures.js"></script>
 <script src="js/core/materials.js"></script>
 <script src="js/core/geometry.js"></script>
+<script src="js/core/shine.js"></script>
 <script src="js/core/wordmark.js"></script>
 <script src="js/content/defaults.js"></script>
 <script src="js/content/schema.js"></script>
@@ -137,6 +141,7 @@
 <script src="js/ui/reception.js"></script>
 <script src="js/ui/banner.js"></script>
 <script src="js/ui/prompter.js"></script>
+<script src="js/ui/callouts.js"></script>
 <script src="js/ui/hud.js"></script>
 <script src="js/app.js"></script>
 <script src="js/pwa.js"></script>

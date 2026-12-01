@@ -6,7 +6,7 @@ const EYE = 1.55;
 /* 발밑 높이 (로비 바닥이 0) */
 function floorAt(x, z){
   const lz = (x - HALL.x)*Math.sin(HALL.yaw) + (z - HALL.z)*Math.cos(HALL.yaw);       // 전시장 가운데에서 입구 쪽으로 잰 거리
-  if (z > -9 || lz >= HALL.rampTop) return 0;
+  if (z > -12 || lz >= HALL.rampTop) return 0;
   if (lz >= HALL.rampFoot) return lerp(HALL.y, 0, (lz - HALL.rampFoot)/(HALL.rampTop - HALL.rampFoot));
   const half = HALL.daisH/2, edge = HALL.daisR;
   return HALL.y + half*smooth((edge+.75 - lz)/.45) + half*smooth((edge+.2 - lz)/.45);   // 두 단 오르기
@@ -15,8 +15,8 @@ function floorAt(x, z){
 function route(){
   const yaw = HALL.yaw/DEG;
   const at = (lz, pitch) => { const w = hallWorld(0,0,lz); return [w[0], w[2], yaw, pitch]; };
-  const pts = [[0,lobbyZ(),0,1], [2.4,2.1,-29,0], [4.7,.4,-22,0], [5.45,-3.0,-1,0], [5.45,-7.2,0,0], [5.4,-10.4,6,-1],
-    at(22.4,-8), at(19,-12), at(15.5,-11), at(12.2,-5), at(hallStop(),-1.7)];
+  const pts = [[0,lobbyZ(),0,1], [2.4,2.1,-29,0], [4.7,.4,-22,0], [5.45,-3.0,-1,0], [5.45,-8,0,0], [5.45,-12.4,2,-1],
+    at(52.5,-6), at(44,-11), at(33,-12), at(24,-9), at(16,-4), at(12.2,-3), at(hallStop(),-1.7)];
   const len = [0]; for (let i=1;i<pts.length;i++) len.push(len[i-1] + Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]));
   return { pts, len };
 }

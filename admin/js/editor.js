@@ -108,9 +108,10 @@ const VIEWS = {
   },
   exhibits(){
     return [el('h2', {}, '발표물 6점'),
-      el('p', { class:'hint' }, '단상의 왼쪽부터의 순서입니다. 여기서는 설명창의 글을 바꿉니다. 3D 모형과 위쪽 버튼의 짧은 이름은 고정되어 있습니다. 빈 줄을 넣으면 문단이 나뉩니다.'),
+      el('p', { class:'hint' }, '단상의 왼쪽부터의 순서입니다. 여기서는 설명창과 설명선의 글을 바꿉니다. 3D 모형과 메뉴의 짧은 이름은 고정되어 있습니다. 설명창의 글은 빈 줄을 넣으면 문단이 나뉩니다. 설명선은 휴대폰에서도 읽히도록 짧게 쓰고, 제목과 설명을 모두 비우면 그 선은 나오지 않습니다.'),
       ...Editor.draft.exhibits.map((x,i) => el('div', { class:'card plain' }, el('div', {},
-        el('h3', {}, `${i+1}. ${EXHIBIT_NAMES[i]}`), field('제목', x, 'title', { max:60 }), field('발표자', x, 'presenter', { max:80 }), field('설명창에 흐르는 글', x, 'text', { area:true, max:4000 }))))];
+        el('h3', {}, `${i+1}. ${EXHIBIT_NAMES[i]}`), field('제목', x, 'title', { max:60 }), field('발표자', x, 'presenter', { max:80 }), field('설명창에 흐르는 글', x, 'text', { area:true, max:4000 }),
+        x.callouts.flatMap((c,j) => [field(`설명선 ${j+1} 제목`, c, 'title', { max:24 }), field(`설명선 ${j+1} 설명`, c, 'text', { max:40 })]))))];
   },
   /* 알림: 세로 베너, 슬라이드 베너, 알림 글을 나눠서 등록한다 */
   news(){

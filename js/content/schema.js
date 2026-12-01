@@ -22,7 +22,9 @@ function normalizeContent(raw){
   const hall = { title:need(h.title,dh.title,60), text:str(h.text,dh.text,300), guide:str(h.guide,'',1000) };
   const exhibits = D.exhibits.map((d,i) => {
     const g = obj(list(r.exhibits)[i]);
-    return { title:need(g.title,d.title,60), presenter:str(g.presenter,d.presenter,80), text:need(g.text,d.text,4000) };
+    /* 설명선: 개수는 모형에 맞춰 고정. 제목과 설명을 모두 비우면 그 선은 나오지 않는다 */
+    const callouts = d.callouts.map((c,j) => { const v = obj(list(g.callouts)[j]); return { title:str(v.title,c.title,24), text:str(v.text,c.text,40) }; });
+    return { title:need(g.title,d.title,60), presenter:str(g.presenter,d.presenter,80), text:need(g.text,d.text,4000), callouts };
   });
   const c = obj(r.contact);
   /* 알림 글과 베너의 공통 항목 */

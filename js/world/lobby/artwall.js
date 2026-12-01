@@ -31,9 +31,9 @@ function buildArtWall(g){
   const slab = mesh(g, roundedSlab(4.9,tall,.09,.12), M.white, 0,mid,-3.9); slab.castShadow = true; slab.receiveShadow = true;
   mesh(g, new THREE.BoxGeometry(4.3,.014,.012), M.blue, 0,mid-tall/2-.04,-3.88);
   label(g, 4.6, tall*.94, (x,W,H)=>{
-    const rows = short ? [[.33,.34,'국립중앙박물관'],[.76,.17,'세계 학술 연구 발표전']] : [[.27,.24,'국립중앙박물관'],[.57,.13,'세계 학술 연구 발표전'],[.77,.065,'WORLD RESEARCH EXPOSITION'],[.91,.055,'가상 전시 · 국립중앙박물관과 관계없는 창작 공간입니다']];
+    const rows = short ? [[.36,.43,'Meta Hall'],[.77,.17,'세계 학술 연구 발표전']] : [[.34,.35,'Meta Hall'],[.66,.13,'세계 학술 연구 발표전'],[.86,.07,'WORLD RESEARCH EXPOSITION']];
     rows.forEach(([y,s,str],i) => text(x,str,W/2,H*y,H*s, i === 0 ? '#14233b' : i === 1 ? '#1747c9' : '#4b6283',
-      { f: i === 0 ? F_SERIF : i === 2 && !short ? F_EN : F_KR, w:500, sp:H*s*(i === 2 ? .35 : .06), max:W*.94 }));
+      { f: i === 1 ? F_KR : F_EN, w: i === 0 ? 600 : 500, sp:H*s*(i === 2 ? .35 : .04), max:W*.94 }));
   }, 0,mid,-3.848, 0, 2048);
 }
 
@@ -47,13 +47,25 @@ function buildCanopy(g){
     const pts = []; for (let i=0;i<=24;i++){ const x = lerp(-3.5,3.5,i/24); pts.push([x, 3.825, z + Math.sin(x*.9+phase)*.42]); }
     glowLine(g, pts, .022, n === 1 ? M.cyan : M.light);
   });
-  /* 펜던트: 물결 모양으로 매달린 빛 막대 */
-  const R = new Batch(), W = new Batch();
+  buildChandelier(g);
+}
+/* 펜던트: 물결 모양으로 매달린 유리 막대와 수정 구슬 */
+function buildChandelier(g){
+  const crystal = metal('#d4f2ff', { roughness:.05, iridescence:.8, iridescenceIOR:1.8, envMapIntensity:2.2, emissive:new THREE.Color('#2a7ea0'), emissiveIntensity:.25 });
+  const chrome = metal('#c9d6e6', { roughness:.14 });
+  const glass = [glassMat({ color:'#27b4d6', edge:'#0b5f92', alpha:.34, rim:.55, shine:1.3, side:THREE.DoubleSide }),
+    glassMat({ color:'#a8dcf4', edge:'#2f74b6', alpha:.26, rim:.62, shine:1.3, side:THREE.DoubleSide })];
+  const R = new Batch(), W = new Batch(), G = new Batch();
   for (let i=0;i<23;i++){
-    const x = -1.15 + i*.105, z = -1.7 + Math.sin(i*.55)*.16, len = .16 + .06*Math.cos(i*.4), y = 3.28 + Math.sin(i*.42)*.14;
+    const x = -1.15 + i*.105, z = -1.7 + Math.sin(i*.55)*.16, len = .23 + .07*Math.cos(i*.4), y = 3.3 + Math.sin(i*.42)*.13;
     R.add(new THREE.CylinderGeometry(.0018,.0018,3.84-y,6), M.metal, x,(3.84+y)/2,z);
-    W.add(new THREE.CylinderGeometry(.011,.011,len,10), i%2 ? M.cyan : M.light, x,y-len/2,z);
+    for (const cy of [y, y-len]) R.add(new THREE.CylinderGeometry(.024,.024,.018,16), chrome, x,cy,z);
+    const prism = new THREE.CylinderGeometry(.022,.022,len,6,1,false).toNonIndexed(); prism.computeVertexNormals();        // 각진 유리 막대
+    G.add(prism, glass[i%2], x,y-len/2,z, 0,i*.35,0);
+    W.add(new THREE.CylinderGeometry(.0035,.0035,len*.86,8), i%2 ? M.cyan : M.light, x,y-len/2,z);
+    const drop = new THREE.OctahedronGeometry(.027,0); drop.scale(1,1.55,1);
+    R.add(drop, crystal, x,y-len-.05,z, 0,i*.5,0);
   }
-  R.flush(g); W.flush(g);
-  decal(g, 3.0,.8, additive('#8fdcff',.18), -.0,3.15,-1.66, 0);
+  R.flush(g); W.flush(g); G.flush(g);
+  decal(g, 3.0,.8, additive('#8fdcff',.12), -.0,3.1,-1.66, 0);
 }

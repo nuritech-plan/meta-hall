@@ -14,7 +14,7 @@ function resize(){
   /* 시야각이 좁을수록 크게 보인다. 휴대폰(세로, 낮은 가로)은 좁혀서 크게 */
   lobbyFov = a < 1 ? Math.min(70, 2*Math.atan(Math.tan(25*DEG)/a)/DEG) : innerHeight <= 520 ? 43 : a < 1.4 ? 58 : 50;
   hallFov = a < 1 ? 76 : innerHeight <= 520 ? 50 : a < 1.4 ? 62 : 55;
-  Stage.layout(); if (placePresenters) placePresenters();
+  Stage.layout();
   camera.fov = lobbyFov;
   camera.updateProjectionMatrix();
   placeAndroid(); Banners.place(); Reception.layout();
@@ -30,7 +30,7 @@ function frame(now){
   if (!Modal.isOpen) Perf.sample(raw, clockT);
 }
 function step(dt){
-  const P = NAV.active.update(dt, Input.held); STATE.zone = P.zf;
+  const P = NAV.active.update(dt, Input.held); STATE.zone = P.zf; TIME.value = REDUCED ? 0 : clockT;
   const cam = { x:P.x, y:P.y + EYE, z:P.z, yaw:P.yaw, pitch:P.pitch };
   const focus = Stage.focus;
   cam.pitch = lerp(cam.pitch, Math.atan2(Stage.centerY - HALL.daisH - EYE, hallStop()), focus*clamp(P.zf,0,1));          // 커진 발표물을 올려다본다
@@ -48,18 +48,18 @@ function step(dt){
   const mk = Meet.blend(cam, dt), par = REDUCED ? 0 : 1;
   camera.position.set(cam.x, cam.y, cam.z);
   if (P.zf > .6) cam.y += NAV.active.trip && !REDUCED ? Math.sin(P.zf*PI*44)*.012*Math.sin(clamp((P.zf-.6)/.4,0,1)*PI) : 0;
-  camera.rotation.set(cam.pitch + Look.pitch*(1-mk), cam.yaw + Look.yaw*(1-mk), 0);
+  /* 크게 볼 때는 둘러보던 시선과 화면 밀림을 풀어, 발표물이 정확히 화면 가운데에 오게 한다 */
+  const free = (1-mk)*(1 - focus*clamp(P.zf,0,1)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  camera.rotation.set(cam.pitch + Look.pitch*free, cam.yaw + (focus ? wrap(Look.yaw)*free : Look.yaw*(1-mk)), 0);
   /* 메뉴나 알림창에 가리지 않도록 화면 중심을 옮긴다 */
   const tall = innerWidth < innerHeight, wide = innerWidth > 900 && intro > 4.2;
   const menuShift = wide ? lerp(96, 0, clamp(P.zf*4,0,1))*(1-mk) : 0;
   const newsShift = Reception.panel && !tall ? Reception.shift*mk : 0;
-  /* 크게 본 발표물은 설명창을 피해 가로 화면은 왼쪽, 세로 화면은 위로 옮긴다 */
-  const aside = tall ? 0 : Prompter.width*.5*focus;
-  shift += (menuShift + newsShift + aside - shift) * Math.min(dt*2.5,1);
+  shift += (menuShift + newsShift - shift) * Math.min(dt*2.5,1);
   const inHall = clamp(P.zf,0,1);
   camera.fov = lerp(lobbyFov, hallFov, smooth((inHall-.4)/.6));
-  const lift = tall ? lerp(.03 + .01*inHall, .165, focus) : innerHeight > 520 ? .02*inHall*(1-focus) : 0;
-  camera.setViewOffset(innerWidth, innerHeight, shift, innerHeight*lift, innerWidth, innerHeight);
+  const lift = (tall ? .03 + .01*inHall : innerHeight > 520 ? .02*inHall : 0)*(1-focus);
+  camera.setViewOffset(innerWidth, innerHeight, shift*(1-focus), innerHeight*lift, innerWidth, innerHeight);
 
   applyLights(P.zf);
   zones[0].forEach(o => o.visible = P.zf < .6); zones[1].forEach(o => o.visible = P.zf > .002 || intro > 4);
@@ -73,17 +73,20 @@ function step(dt){
   Reception.bubble(dt);
   BannerUI.place();
   Prompter.update(dt);
+  Callouts.update();
 
   if (Modal.isOpen && !needsDraw) return;          // 크게 보기 창이 덮고 있으면 다시 그리지 않는다
   needsDraw = false;
   if (P.zf < .6 && Perf.shadowDue(android.bowing)) renderer.shadowMap.needsUpdate = true;
-  if (reflectOn && P.zf < .5) renderMirror(); else floorFx.visible = false;
+  /* 반사: 로비에서는 바닥, 전시장에 올라서면 단상 */
+  const mirror = !reflectOn ? null : P.zf < .5 ? false : P.zf > .9 ? true : null;
+  if (mirror === null) floorFx.visible = hallFx.visible = false; else renderMirror(mirror);
   renderer.render(scene, camera);
 }
 
 /* 3D 를 열 수 없을 때의 글 화면 */
 function fail(msg){
-  ['#loader','#gl','#track','#menu','#tools','#hint','#card','#bubble','#topbar','#modal','#news','#prompter','#mbHero','#mbBg','#mbModal','#mbViewer'].forEach(s => { const el = $(s); if (el) el.remove(); });
+  ['#loader','#gl','#track','#menu','#tools','#hint','#card','#bubble','#topbar','#modal','#news','#prompter','#callouts','#mbHero','#mbBg','#mbModal','#mbViewer'].forEach(s => { const el = $(s); if (el) el.remove(); });
   const C = CONTENT || DEFAULT_CONTENT;
   const d = document.createElement('div'); d.id = 'fallback';
   const add = (tag, text) => { const el = document.createElement(tag); el.textContent = text; d.appendChild(el); };
@@ -117,13 +120,13 @@ async function boot(){
     await progress(55,'접수원이 출근하고 있습니다');
     android = buildAndroid(); android.root.scale.setScalar(1.05); android.root.position.set(-.95,0,-2.36); android.root.rotation.y = .17; lobby.add(android.root);
     androidShadow = contactShadow(lobby,-.95,-2.36,.9,.7,.4);
-    await progress(66,'돔 전시장을 짓고 있습니다');
+    await progress(66,'우주의 유리 돔을 짓고 있습니다');
     Banners.build(lobby);
-    const hall = buildHall(); await progress(90,'발표물을 올리고 있습니다');
-    zones.push([lobby],[hall]);
+    const { hall, near } = buildHall(); await progress(90,'발표물을 올리고 있습니다');
+    zones.push([lobby, shell, near],[hall]);     // 로비 쪽은 전시장에 들어서면 그리지 않는다
     await within(Promise.all(pendingImages), 6000);
     await progress(95,'조명을 켜고 있습니다');
-    setupReflection(); Modal.bind(); Reception.bind(); BannerUI.bind(); Prompter.bind(); bindInput(); resize();
+    setupReflection(); Modal.bind(); Reception.bind(); BannerUI.bind(); Prompter.bind(); Callouts.bind(); bindInput(); resize();
     renderer.compile(scene, camera); warmUp();
     await progress(100);
     requestAnimationFrame(t => { prevT = t; STATE.started = true; frame(t); $('#loader').classList.add('done'); setTimeout(()=>$('#loader').remove(), 900); });

@@ -1,9 +1,4 @@
 /* 화면 크기별 조정. 다른 CSS 보다 뒤에 불러와야 한다 */
-/* 넓은 화면: 상단 버튼 줄을 가운데에 */
-@media (min-width:1000px){
-  #topbar{left:50%;right:auto;width:min(900px,calc(100% - 2 * (var(--gr) + var(--bar-h) + 14px)));transform:translate(-50%,-12px)}
-  #topbar.show{transform:translate(-50%,0)}
-}
 #tools button[hidden]{display:none}
 /* 넓은 화면의 전시 안내는 낮고 넓게: 가운데 두어도 전시물을 덜 가린다 */
 @media (min-width:901px) and (min-height:521px){
@@ -28,13 +23,22 @@
   #card p{font-size:12.5px}
   body.meet #menu{opacity:0;visibility:hidden}
 }
-/* 좁은 화면: 버튼 일곱 개가 한 줄에 들어가게. 아주 좁으면 확성기 아래로 줄을 내려 전체 폭을 쓴다 */
+/* 좁은 화면 */
 @media (max-width:760px){
   :root{--gl:max(8px, env(safe-area-inset-left, 0px)); --gr:max(8px, env(safe-area-inset-right, 0px))}
-  #topbar{gap:3px;right:var(--gr);top:calc(var(--top) + var(--bar-h) + 6px)}
-  #topbar .tab{font-size:clamp(9.5px,2.9vw,13px);letter-spacing:-.05em;padding:0 1px}
-  #brand{padding:0 9px;font-size:12px}
   #hint{font-size:11.5px}
+}
+/* 세로 화면: 메뉴를 더 작게 해 가운데의 발표물을 가리지 않는다 */
+@media (orientation:portrait){
+  :root{--menu-w:66px; --menu-h:26px; --menu-gap:3px}
+  #topbar button{font-size:11px;letter-spacing:-.05em;border-radius:6px}
+}
+/* 낮은 가로 화면: 두 줄로 세워 설명창 자리를 남긴다 */
+@media (orientation:landscape) and (max-height:520px){
+  :root{--menu-w:150px; --menu-h:27px; --menu-end:calc(var(--menu-top) + 4 * var(--menu-h) + 3 * var(--menu-gap))}
+  #topbar{display:grid;grid-template-columns:1fr 1fr}
+  #topbar #brand{grid-column:1 / -1}
+  #topbar button{font-size:11.5px}
 }
 @media (max-height:520px){#card{padding:10px 16px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}#card .how,#card p{display:none}#card{width:auto;max-width:min(420px,70%)}#card h2{margin:0;font-size:15px}#menu{gap:5px;width:170px}#menu button{padding:8px 12px}#menu button span{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation:none!important}}

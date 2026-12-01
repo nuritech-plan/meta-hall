@@ -1,6 +1,6 @@
 'use strict';
 /* 렌더러, 카메라, 반사용 환경 */
-let floorFx, mirrorRT, mirrorCam, shadowSpot, lamps = [], hemi, reflectOn = !MOBILE, ratio;
+let sun, floorFx, hallFx, mirrorRT, mirrorCam, shadowSpot, lamps = [], hemi, reflectOn = !MOBILE, ratio;
 
 function setupRenderer(){
   renderer = new THREE.WebGLRenderer({ canvas:$('#gl'), antialias:true, powerPreference:'high-performance' });
@@ -10,8 +10,8 @@ function setupRenderer(){
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
   MAXANI = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  scene = new THREE.Scene(); scene.background = new THREE.Color('#06101f');
-  camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, .08, 100); camera.rotation.order = 'YXZ';
+  scene = new THREE.Scene(); scene.background = new THREE.Color('#010206');
+  camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, .1, 420); camera.rotation.order = 'YXZ';
 }
 function setupEnvironment(){
   /* 광택 재질에 비칠 스튜디오 환경: 흰 벽과 푸른 빛 패널 */
@@ -24,5 +24,5 @@ function setupEnvironment(){
   panel(6,2,[.85,.95,1.1], 0,.8,5.8, 0,PI);
   panel(8,.5,[.6,1.5,1.9], 0,2.2,-5.8, 0,0);
   panel(12,12,[.24,.28,.34], 0,-3.4,0, -PI/2,0);
-  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(env, .04).texture; pm.dispose();
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(env, .04).texture; buildSpaceEnv(pm); pm.dispose();
 }

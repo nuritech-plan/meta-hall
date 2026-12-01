@@ -1,13 +1,14 @@
 /* 화면 위 안내 요소: 상단 버튼 줄, 도구, 로비 메뉴, 전시 안내, 말풍선 */
-#topbar{position:fixed;z-index:5;left:var(--gl);right:calc(var(--gr) + var(--bar-h) + 5px);top:var(--top);height:var(--bar-h);display:flex;gap:5px;opacity:0;visibility:hidden;transform:translateY(-12px);transition:opacity .45s,transform .45s,visibility 0s .45s}
+/* 전시장의 메뉴: 오른쪽에 세로로, 설명창 위에. --bar-end 는 메뉴의 아래끝 */
+:root{--menu-w:112px; --menu-h:32px; --menu-gap:4px; --menu-top:calc(var(--top) + var(--bar-h) + 8px); --menu-end:calc(var(--menu-top) + 7 * var(--menu-h) + 6 * var(--menu-gap))}
+#topbar{position:fixed;z-index:6;right:var(--gr);top:var(--menu-top);width:var(--menu-w);display:flex;flex-direction:column;gap:var(--menu-gap);opacity:0;visibility:hidden;transform:translateX(16px);transition:opacity .45s,transform .45s,visibility 0s .45s}
 #topbar.show{opacity:1;visibility:visible;transform:none;transition:opacity .45s,transform .45s}
-#topbar button{height:100%;min-width:0;border:0;border-radius:3px;background:var(--btn);color:var(--ink);backdrop-filter:blur(8px) saturate(1.15);-webkit-backdrop-filter:blur(8px) saturate(1.15);box-shadow:0 6px 18px rgba(6,22,48,.18)}
-#topbar .tab{flex:1 1 0;overflow:hidden;padding:0 2px;font-size:13.5px;font-weight:500;line-height:1.2;letter-spacing:-.02em;word-break:keep-all;transition:background-color .25s,color .25s,opacity .3s}
+#topbar button{flex:none;height:var(--menu-h);min-width:0;overflow:hidden;white-space:nowrap;border:1px solid rgba(120,200,255,.28);border-radius:7px;background:rgba(8,20,42,.58);color:#dcefff;padding:0 4px;font-size:13px;font-weight:500;letter-spacing:-.02em;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);transition:background-color .25s,color .25s,border-color .25s,opacity .3s}
+#topbar button:hover{border-color:#6fdcff}
 #topbar:not(.ready) .tab{opacity:.5}
 /* 로비 버튼: --k(0~1)는 로비 쪽으로 스크롤한 정도 */
-#brand{flex:none;padding:0 15px;font-size:13.5px;font-weight:600}
-#topbar #brand{background:linear-gradient(90deg,rgba(30,91,255,.55) calc(var(--k,0) * 100%),transparent 0) var(--btn)}
-#topbar button.on{background:rgba(30,91,255,.88);color:#fff}
+#topbar #brand{font-weight:600;color:#fff;border-color:rgba(120,200,255,.6);background:linear-gradient(90deg,rgba(30,91,255,.7) calc(var(--k,0) * 100%),transparent 0) rgba(14,34,70,.72)}
+#topbar button.on{background:linear-gradient(180deg,#2f74ff,#1747c9);border-color:#8fe4ff;color:#fff}
 
 #tools{position:fixed;z-index:5;right:var(--gr);top:var(--top);display:flex;gap:6px}
 #tools button{height:var(--bar-h);background:var(--btn);color:var(--ink);border:0;border-radius:3px;padding:0 13px;font-size:12.5px;white-space:nowrap;backdrop-filter:blur(8px) saturate(1.15);-webkit-backdrop-filter:blur(8px) saturate(1.15);box-shadow:0 6px 18px rgba(6,22,48,.18)}
@@ -59,3 +60,11 @@ body.voice-wait #card .listen{display:block}
 #bubble.show{opacity:1}
 /* 세로 화면: 접수원 몸통 왼쪽에 붙는다 */
 #bubble.side{transform:translate(-100%,-50%);text-wrap:balance;font-size:12px;padding:9px 10px;border-radius:14px 14px 4px 14px}
+
+/* 전시장 안에서는 어두운 유리 */
+#tools button,#card{transition:background-color .5s,color .5s,opacity .45s,transform .6s cubic-bezier(.16,1,.3,1)}
+body.inhall #tools button{background:rgba(8,20,42,.58);color:#dcefff;box-shadow:none}
+#card{background:rgba(6,16,36,.62);color:#e8f4ff;border:1px solid rgba(120,200,255,.24)}
+#card p{color:#d4e6fa}
+#card .how{color:#7fe4ff}
+#card .listen{color:#a8d8ff}
