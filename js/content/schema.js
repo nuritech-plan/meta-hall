@@ -12,8 +12,13 @@ const MODEL_INFO = {
   photo:         { name:'사진 액자 (사진 올리기)', marks:3 },
   crystal:       { name:'빛나는 수정', marks:3 },
   knot:          { name:'금속 매듭', marks:3 },
-  orb:           { name:'유리 구슬', marks:3 }
+  orb:           { name:'유리 구슬', marks:3 },
+  build:         { name:'만들기 (도형을 조합해 직접 만들기)', marks:3 },
+  relief:        { name:'그림 조형 (PNG 올리기, 두꺼운 유리·금속)', marks:3 },
+  lettering:     { name:'글자 조형 (글자를 금속·유리로)', marks:3 }
 };
+/* 그림·글자 조형의 재질 (앞의 것이 기본값) */
+const FINISH_INFO = { relief:{ metal:'금속', glass:'유리' }, lettering:{ gold:'금', silver:'은', copper:'구리', steel:'푸른 강철', glass:'유리' } };
 const LEGACY_MODELS = ['riemann','dna','element','planet','superconductor','nuritech'];      // id 가 없던 예전 저장본의 순서
 /* 전시물별 포스트잇 색 (정하지 않으면 순서대로 쓴다) */
 const POSTIT_COLORS = ['#ffe66d','#ff9fb2','#8fe3ff','#b9f27c','#ffb870','#d2a8ff','#7de8c6','#ffc4e1','#a9c4ff','#ffd0a0'];
@@ -57,7 +62,9 @@ function normalizeContent(raw){
     const title = d ? need(g.title,d.title,60) : need(g.title,'제목 없음',60);
     return { id, model, name:str(g.name,'',12).trim() || (d ? d.name : title.slice(0,8)), title, presenter:str(g.presenter,d ? d.presenter : '',80),
       text:d ? need(g.text,d.text,4000) : str(g.text,'',4000), color:/^#[0-9a-f]{6}$/i.test(g.color) ? g.color.toLowerCase() : POSTIT_COLORS[i % POSTIT_COLORS.length],
-      image:model === 'photo' ? safeImage(g.image) : '', callouts };
+      image:model === 'photo' || model === 'relief' ? safeImage(g.image) : '', callouts,
+      src:model === 'build' ? str(g.src,'',6000) : model === 'lettering' ? str(g.src,'',60) : '',
+      finish:FINISH_INFO[model] ? (Object.prototype.hasOwnProperty.call(FINISH_INFO[model], g.finish) ? g.finish : Object.keys(FINISH_INFO[model])[0]) : '' };
   });
   /* 알림 글과 베너의 공통 항목 */
   const post = n => ({

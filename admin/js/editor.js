@@ -21,9 +21,9 @@ function photo(item, o={}){
     img.addEventListener('error', () => { thumb.textContent = '저장한 사진이 홈페이지에 반영되는 중입니다.'; });
     thumb.append(img);
   };
-  const input = el('input', { type:'file', accept:'image/jpeg,image/png,image/webp,image/gif', onchange:async () => {
+  const input = el('input', { type:'file', accept:o.cutout ? 'image/png,image/webp' : 'image/jpeg,image/png,image/webp,image/gif', onchange:async () => {
     if (!input.files[0]) return;
-    try { item.image = await prepareImage(input.files[0]); touched(); render(); } catch (err){ say(Editor.status, err.message, 'error'); }
+    try { item.image = o.cutout ? await prepareCutout(input.files[0]) : await prepareImage(input.files[0]); touched(); render(); } catch (err){ say(Editor.status, err.message, 'error'); }
   } });
   show();
   return el('div', {}, thumb, o.size && el('p', { class:'hint' }, o.size),
@@ -102,21 +102,43 @@ function bannerView(kind){
 const blankCallouts = model => Array.from({ length:MODEL_INFO[model].marks }, () => ({ title:'', text:'' }));
 function newExhibit(model){
   const have = Editor.draft.exhibits, used = new Set(have.map(e => e.color));
-  return { id:randomId(), model, name:'', title:'', presenter:'', text:'', image:'', callouts:blankCallouts(model),
+  return { id:randomId(), model, name:'', title:'', presenter:'', text:'', image:'', src:model === 'build' ? BUILD_SAMPLE : '', finish:FINISH_INFO[model] ? Object.keys(FINISH_INFO[model])[0] : '', callouts:blankCallouts(model),
     color:POSTIT_COLORS.find(c => !used.has(c)) || POSTIT_COLORS[have.length % POSTIT_COLORS.length] };
+}
+function finishPick(x){
+  const sel = el('select', { onchange:() => { x.finish = sel.value; touched(); } }, Object.entries(FINISH_INFO[x.model]).map(([k,v]) => el('option', { value:k, selected:k === x.finish }, v)));
+  return el('label', {}, '재질', sel);
+}
+/* 만들기 설명서: 쓰면서 바로 맞는지 알려 준다 */
+function buildBox(x){
+  const area = el('textarea', { class:'code', rows:16, spellcheck:'false', maxLength:6000, 'aria-label':'만들기 설명서' }), msg = el('p', { class:'hint', role:'status' });
+  area.value = x.src;
+  const check = () => { const r = parseBuild(area.value); msg.textContent = r.ok ? `올바르게 읽었습니다. 도형 ${r.parts.length}개` : '고쳐 주세요: ' + r.error; msg.style.color = r.ok ? '' : '#b3261e'; };
+  area.addEventListener('input', () => { x.src = area.value; touched(); check(); }); check();
+  const shapes = Object.entries(BUILD_SHAPES).map(([k,v]) => `${k}(${v})`).join(', '), looks = Object.entries(BUILD_LOOKS).map(([k,v]) => `${k}(${v})`).join(', ');
+  return el('div', {}, el('label', {}, '만들기 설명서 (도형을 조합합니다)', area), msg,
+    el('p', {}, el('button', { type:'button', onclick:() => { x.src = BUILD_SAMPLE; touched(); render(); } }, '예시로 되돌리기')),
+    el('details', {}, el('summary', {}, '쓰는 방법'), el('div', { class:'hint' },
+      el('p', {}, '"parts" 안에 { } 로 도형을 하나씩 적고, 쉼표로 구분합니다. 도형은 40개, repeat 를 포함해 모두 150개까지입니다.'),
+      el('p', {}, 'shape: ' + shapes), el('p', {}, 'look: ' + looks),
+      el('p', {}, 'size 크기(숫자 하나 또는 [가로,높이,깊이], 0.01~2) · color #8fe3ff 처럼 · pos 위치 [x,y,z] · rot 기울기(도) · spin 제자리 회전 속도(초당 도) · tube 고리의 굵기'),
+      el('p', {}, 'repeat: { "count":8, "radius":0.8, "orbit":28, "y":0 } 같은 도형 여러 개를 원 둘레에 놓고, orbit(초당 도)로 함께 돌립니다. 전체가 대략 -1 ~ 1 안에 들어오게 만드세요.'))));
 }
 function exhibitCard(x, i, list){
   const model = el('select', { onchange:() => {
-    x.model = model.value; x.callouts = Array.from({ length:MODEL_INFO[x.model].marks }, (_,j) => x.callouts[j] || { title:'', text:'' }); touched(); render(); } },
+    x.model = model.value; if (x.model === 'build' && !x.src.trim()) x.src = BUILD_SAMPLE;
+    if (FINISH_INFO[x.model] && !FINISH_INFO[x.model][x.finish]) x.finish = Object.keys(FINISH_INFO[x.model])[0];
+    x.callouts = Array.from({ length:MODEL_INFO[x.model].marks }, (_,j) => x.callouts[j] || { title:'', text:'' }); touched(); render(); } },
     Object.entries(MODEL_INFO).map(([k,v]) => el('option', { value:k, selected:k === x.model }, v.name)));
   const swatches = el('div', { class:'swatches', role:'group', 'aria-label':'포스트잇 색' }, POSTIT_COLORS.map(c => {
     const b = el('button', { type:'button', class:'sw', title:c, 'aria-pressed':String(x.color === c), onclick:() => { x.color = c; touched(); render(); } }); b.style.background = c; return b; }),
     el('input', { type:'color', value:x.color, 'aria-label':'다른 색 고르기', onchange:e => { x.color = e.target.value; touched(); render(); } }));
   return el('div', { class:'card' },
-    el('div', {}, x.model === 'photo' && photo(x, { empty:'사진을 올려 주세요', size:'가로로 긴 사진(4:3 권장)이 잘 어울립니다.', required:true }), orderTools(list, i, '발표물')),
+    el('div', {}, x.model === 'photo' && photo(x, { empty:'사진을 올려 주세요', size:'가로로 긴 사진(4:3 권장)이 잘 어울립니다.', required:true }), x.model === 'relief' && photo(x, { empty:'PNG 를 올려 주세요', size:'배경이 투명한 PNG(강아지 그림 등)를 올리면 액자 없이, 두꺼운 금속·유리 판으로 보입니다. 투명한 여백은 자동으로 잘라 냅니다.', required:true, cutout:true }), orderTools(list, i, '발표물')),
     el('div', {}, el('h3', {}, `${i+1}번째 발표물`), el('label', {}, '모양', model),
       field('제목', x, 'title', { max:60 }), field('짧은 이름 (메뉴와 받침 이름표, 12자까지)', x, 'name', { max:12 }), field('발표자', x, 'presenter', { max:80 }),
       field('설명창에 흐르는 글', x, 'text', { area:true, max:4000 }),
+      FINISH_INFO[x.model] && finishPick(x), x.model === 'lettering' && field('넣을 글자 (3줄까지, 줄바꿈 가능)', x, 'src', { area:true, max:60 }), x.model === 'build' && buildBox(x),
       el('label', {}, '포스트잇 색', swatches),
       x.callouts.flatMap((c,j) => [field(`설명선 ${j+1} 제목`, c, 'title', { max:24 }), field(`설명선 ${j+1} 설명`, c, 'text', { max:40 })])));
 }
@@ -207,6 +229,11 @@ async function save(){
   }
   const emptyTitle = Editor.draft.exhibits.findIndex(x => !x.title.trim());
   if (emptyTitle >= 0) return say(Editor.status, `${emptyTitle+1}번째 발표물의 제목을 입력해 주세요.`, 'error');
+  for (const [i,x] of Editor.draft.exhibits.entries()){
+    if (x.model !== 'build') continue;
+    const r = parseBuild(x.src.trim() ? x.src : BUILD_SAMPLE);
+    if (!r.ok) return say(Editor.status, `${i+1}번째 발표물의 만들기 설명서를 고쳐 주세요. ${r.error}`, 'error');
+  }
   const pe = Editor.draft.postit.endpoint.trim();
   if (pe && !POSTIT_URL.test(pe)) return say(Editor.status, '포스트잇 저장소 주소는 https://script.google.com/macros/s/…/exec 형식이어야 합니다.', 'error');
   Editor.draft.postit.endpoint = pe;

@@ -19,6 +19,68 @@ function planetTex(base, stripes, n){
     x.globalAlpha = 1;
   }));
 }
+/* 그림·글자 조형: 투명한 배경이 있는 그림(글자)을 여러 겹 쌓아 두께를 주고,
+   앞뒤 면에 빛 띠가 흐르게 한다. 금속 재질은 어두운 환경을 비추고, 유리 재질은 겹쳐서 진해진다 */
+function slab(g, art, o){
+  const aspect = art.width/art.height, wide = aspect > 2;
+  const W = wide ? 1.5 : aspect >= 1 ? 1.15 : 1.15*aspect, H = W/aspect, T = o.thick, glass = o.finish === 'glass';
+  const map = tex(art);
+  const sw = Math.min(512, art.width), sh = Math.max(1, Math.round(sw*art.height/art.width));
+  const silTex = tex(canvas(sw, sh, (x,w,h) => {
+    x.fillStyle = '#000'; x.fillRect(0,0,w,h);
+    const t = canvas(w, h, (y,tw,th) => { y.drawImage(art,0,0,tw,th); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#fff'; y.fillRect(0,0,tw,th); });
+    x.drawImage(t,0,0);
+  }));
+  const env = { envMap:ENV_SPACE };
+  const front = glass
+    ? phy({ map, transparent:true, opacity:.88, metalness:.1, roughness:.05, envMapIntensity:1.8, clearcoat:1, clearcoatRoughness:.04, depthWrite:false, ...env })
+    : phy({ map, alphaTest:.5, metalness:o.metalness, roughness:o.roughness, envMapIntensity:1.5, clearcoat:.9, clearcoatRoughness:.1, ...env });
+  const inner = glass
+    ? phy({ map, transparent:true, opacity:.2, metalness:.1, roughness:.08, envMapIntensity:1.2, depthWrite:false, ...env })
+    : phy({ map, color:'#707790', alphaTest:.5, metalness:1, roughness:.3, envMapIntensity:1.3, ...env });
+  const n = glass ? 8 : 10;
+  for (let i = 0; i < n; i++){
+    const z = -T/2 + T*i/(n-1), end = i === 0 || i === n-1;
+    const m = plane(g, W, H, end ? front : inner, 0,0, z, 0, i === 0 ? PI : 0, 0);
+    if (glass) m.renderOrder = 3;
+  }
+  const streak = tex(canvas(256, 64, (x,w,h) => {
+    const gr = x.createLinearGradient(0,0,w,h*.6);
+    [[0,'#000'],[.34,'#000'],[.46,'#5a6a82'],[.5,'#ffffff'],[.54,'#5a6a82'],[.66,'#000'],[1,'#000']].forEach(([k,c]) => gr.addColorStop(k,c));
+    x.fillStyle = gr; x.fillRect(0,0,w,h);
+  }));
+  streak.wrapS = streak.wrapT = THREE.RepeatWrapping;
+  const sheen = basic({ map:streak, alphaMap:silTex, transparent:true, opacity:glass ? .8 : .95, blending:THREE.AdditiveBlending, depthWrite:false }); sheen.toneMapped = false;
+  plane(g, W, H, sheen, 0,0, T/2 + .004).renderOrder = 4;
+  plane(g, W, H, sheen, 0,0, -T/2 - .004, 0,PI,0).renderOrder = 4;
+  return { W, H, update(time){ streak.offset.x = -((time*.13) % 1); } };
+}
+/* 올린 그림을 작업용 캔버스에 옮긴다 (가장 긴 변 1024px 이하) */
+function artCanvas(img){
+  const k = Math.min(1, 1024/img.naturalWidth, 1024/img.naturalHeight);
+  return canvas(Math.max(1, Math.round(img.naturalWidth*k)), Math.max(1, Math.round(img.naturalHeight*k)), (x,w,h) => x.drawImage(img,0,0,w,h));
+}
+/* 글자를 금속 빛깔로 그린 캔버스: 줄바꿈 3줄까지 */
+const LETTER_STOPS = {
+  gold:['#fff6c4','#ffd56e','#b97a18','#ffe9a6','#8a5a10','#ffd56e'], silver:['#ffffff','#dfe6f1','#8d99b0','#f5f8fc','#6b768b','#dfe6f1'],
+  copper:['#ffdcc6','#f29c6c','#9e4c26','#ffc7a6','#70331a','#f29c6c'], steel:['#e9f5ff','#93c6ff','#3b6cb2','#d2e8ff','#25446f','#93c6ff'], glass:['#f0fdff','#a6e8ff','#4aa9d9','#d8f7ff','#2f7ba8','#a6e8ff'] };
+function letterCanvas(str, finish){
+  const lines = String(str || '').split('\n').map(t => t.trim()).filter(Boolean).slice(0,3);
+  if (!lines.length) lines.push('글자');
+  const probe = canvas(8,8).getContext('2d'), font = s => `900 ${s}px ${F_KR}`;
+  let size = 260; probe.font = font(size);
+  const widest = Math.max(...lines.map(t => probe.measureText(t).width));
+  size = Math.max(60, Math.min(260, size*1500/Math.max(1,widest)));
+  const lh = size*1.22, pad = size*.28;
+  probe.font = font(size);
+  const w = Math.ceil(Math.max(...lines.map(t => probe.measureText(t).width)) + pad*2), h = Math.ceil(lh*lines.length + pad*1.2);
+  return canvas(w, h, (x,W,H) => {
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font(size); x.lineJoin = 'round';
+    x.fillStyle = lin(x,0,0,0,H, LETTER_STOPS[finish] || LETTER_STOPS.gold);
+    x.strokeStyle = 'rgba(20,24,34,.55)'; x.lineWidth = size*.04;
+    lines.forEach((t,i) => { const y = pad*.6 + lh*(i+.5); x.strokeText(t, W/2, y); x.fillText(t, W/2, y); });
+  });
+}
 const MODELS = {
   /* 리만 가설: 임계선 위의 영점에서 가라앉는 무지갯빛 금속 물결 */
   riemann(g){
@@ -194,6 +256,79 @@ const MODELS = {
     return { marks:[mark(g, 0,.45,0), mark(rings[0].s, .3,0,0), mark(rings[1].s, -.37,0,0)],
       update(time){ rings.forEach((o,i) => { o.s.rotation.y = time*(i ? -.7 : .9); const a = time*1.4 + i*2; o.b.position.set(Math.cos(a)*o.r, Math.sin(a)*o.r, 0); }); } };
   },
+  /* 만들기: 관리 페이지에 적은 도형 설명서대로 조립한다. 도형이 제자리에서 돌거나 둘레를 돈다 */
+  build(g, e){
+    let r = parseBuild(e && e.src ? e.src : BUILD_SAMPLE);
+    if (!r.ok) r = parseBuild(BUILD_SAMPLE);
+    const geos = new Map(), mats = new Map();
+    const geoOf = p => {
+      const key = p.shape + (p.shape === 'torus' ? p.tube : ''); let G = geos.get(key); if (G) return G;
+      G = p.shape === 'sphere' ? new THREE.SphereGeometry(1,28,18) : p.shape === 'box' ? new THREE.BoxGeometry(2,2,2)
+        : p.shape === 'cylinder' ? new THREE.CylinderGeometry(1,1,2,28) : p.shape === 'cone' ? new THREE.ConeGeometry(1,2,28)
+        : p.shape === 'octahedron' ? new THREE.OctahedronGeometry(1,0) : p.shape === 'icosahedron' ? new THREE.IcosahedronGeometry(1,0)
+        : p.shape === 'torus' ? new THREE.TorusGeometry(1,p.tube,14,80) : p.shape === 'knot' ? new THREE.TorusKnotGeometry(.6,.2,140,14,2,3)
+        : new THREE.OctahedronGeometry(1,0);
+      if (p.shape === 'crystal') G.scale(.82,1.3,.82);
+      geos.set(key, G); return G;
+    };
+    const matOf = p => {
+      const key = p.look + p.color; let M = mats.get(key); if (M) return M;
+      const c = new THREE.Color(p.color);
+      M = p.look === 'glass' ? glassMat({ color:p.color, edge:'#ffffff', alpha:.5, rim:.8, shine:1.4, side:THREE.DoubleSide })
+        : p.look === 'glow' ? glowMat(p.color, 1.3)
+        : p.look === 'chrome' ? metal(c.clone().lerp(new THREE.Color('#ffffff'), .75), { roughness:.05 })
+        : p.look === 'gold' ? metal('#ffc766', { roughness:.16 }) : p.look === 'copper' ? metal('#e58f64', { roughness:.2 })
+        : p.look === 'matte' ? phy({ color:p.color, roughness:.65, metalness:.05, envMap:ENV_SPACE, envMapIntensity:.6 })
+        : metal(p.color, { roughness:.22 });
+      mats.set(key, M); return M;
+    };
+    const spins = [], orbits = []; let top = .3, side = .3;
+    const make = (parent, p, x, y, z) => {
+      const m = mesh(parent, geoOf(p), matOf(p), x, y, z); m.scale.set(...p.size);
+      const base = p.rot.map(v => v*DEG); m.rotation.set(...base);
+      if (p.look === 'glass') m.renderOrder = 3;
+      if (p.spin.some(v => v)) spins.push({ m, base, s:p.spin });
+    };
+    for (const p of r.parts){
+      const big = Math.max(...p.size) * (p.shape === 'torus' ? 1 + p.tube : 1);
+      if (!p.repeat){ make(g, p, ...p.pos); top = Math.max(top, Math.abs(p.pos[1]) + (p.shape === 'sphere' || p.shape === 'torus' ? big : p.size[1])); side = Math.max(side, Math.abs(p.pos[0]) + big); continue; }
+      const pivot = new THREE.Group(); pivot.position.set(...p.pos); g.add(pivot);
+      for (let k = 0; k < p.repeat.count; k++){ const a = k/p.repeat.count*TAU; make(pivot, p, Math.cos(a)*p.repeat.radius, p.repeat.y, Math.sin(a)*p.repeat.radius); }
+      if (p.repeat.orbit) orbits.push({ pivot, rate:p.repeat.orbit*DEG });
+      top = Math.max(top, Math.abs(p.pos[1] + p.repeat.y) + big); side = Math.max(side, p.repeat.radius + big);
+    }
+    top = Math.min(top, 1.1); side = Math.min(side, 1);
+    return { marks:[mark(g, 0, top, 0), mark(g, side*.85, 0, 0), mark(g, -side*.7, -top*.35, 0)],
+      update(time){
+        for (const o of spins) o.m.rotation.set(o.base[0] + time*o.s[0]*DEG, o.base[1] + time*o.s[1]*DEG, o.base[2] + time*o.s[2]*DEG);
+        for (const o of orbits) o.pivot.rotation.y = time*o.rate;
+      } };
+  },
+  /* 그림 조형: 투명한 배경의 PNG 를 액자 없이, 두꺼운 금속·유리 판으로 */
+  relief(g, e){
+    const holder = new THREE.Group(); g.add(holder);
+    const finish = e && e.finish === 'glass' ? 'glass' : 'metal';
+    const put = cnv => {
+      while (holder.children.length){ const c = holder.children[0]; holder.remove(c); if (c.geometry && c.geometry.dispose) c.geometry.dispose(); }
+      return slab(holder, cnv, { finish, thick:.16, metalness:.55, roughness:.28 });
+    };
+    let api = put(canvas(800, 600, (x,w,h) => {
+      x.strokeStyle = '#7fb4ff'; x.lineWidth = 10; x.setLineDash([36,24]); x.strokeRect(30,30,w-60,h-60);
+      text(x,'투명한 배경의 PNG 를 올려 주세요',w/2,h/2,h*.07,'#9bb6e0',{ w:600 });
+    }));
+    if (e && e.image) pendingImages.push(new Promise(done => {
+      const img = new Image();
+      img.onload = () => { try { api = put(artCanvas(img)); } catch (err){} done(); };
+      img.onerror = done; img.src = e.image;
+    }));
+    return { marks:[mark(g, -.5,.5,.12), mark(g, .5,.45,.12), mark(g, 0,-.55,.12)], update(time){ api.update(time); } };
+  },
+  /* 글자 조형: 적은 글자를 두꺼운 금속·유리 조각처럼 */
+  lettering(g, e){
+    const finish = e && FINISH_INFO.lettering[e.finish] ? e.finish : 'gold';
+    const api = slab(g, letterCanvas(e && e.src ? e.src : (e && e.title) || '', finish), { finish, thick:.2, metalness:1, roughness:.22 });
+    return { marks:[mark(g, -api.W/2*.8, api.H/2, .14), mark(g, api.W/2*.8, api.H/2*.8, .14), mark(g, 0, -api.H/2, .14)], update(time){ api.update(time); } };
+  },
   /* 누리텍 이름과 로고: 앞면은 붓결이 있는 볼록한 금속, 글자는 크롬 */
   nuritech(g){
     /* 글자: 가운데에 지평선이 비친 크롬 */
@@ -247,6 +382,6 @@ const MODELS = {
   }
 };
 /* 누리텍 글자는 뒷면에서 거꾸로 보이므로, 단상에 있을 때는 한 바퀴 돌지 않고 좌우로만 흔든다 */
-const SWAY = { nuritech:true, photo:true };
+const SWAY = { nuritech:true, photo:true, relief:true, lettering:true };
 /* 크게 볼 때 화면 정가운데에 오도록 올리거나 내리는 높이 (모형 좌표) */
 const CENTER = { superconductor:.06, nuritech:.04 };
