@@ -219,6 +219,54 @@
           "text": "수정"
         }
       ]
+    },
+    {
+      "id": "ze0cagv",
+      "model": "knot",
+      "name": "금속",
+      "title": "금속",
+      "presenter": "",
+      "text": "",
+      "color": "#7de8c6",
+      "image": "",
+      "callouts": [
+        {
+          "title": "",
+          "text": ""
+        },
+        {
+          "title": "",
+          "text": ""
+        },
+        {
+          "title": "",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "id": "2qedfje",
+      "model": "orb",
+      "name": "구슬",
+      "title": "구슬",
+      "presenter": "",
+      "text": "",
+      "color": "#ffc4e1",
+      "image": "",
+      "callouts": [
+        {
+          "title": "",
+          "text": ""
+        },
+        {
+          "title": "",
+          "text": ""
+        },
+        {
+          "title": "",
+          "text": ""
+        }
+      ]
     }
   ],
   "postit": {
