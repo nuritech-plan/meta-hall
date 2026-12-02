@@ -6,9 +6,9 @@
     "sub": "World Research Exposition",
     "venue": "연구 발표 전시장"
   },
-  "greeting": "안녕하세요. Meta Hall hall hall hall에 오신 것을 환영합니다.",
+  "greeting": "안녕하세요. Meta Hall 에 오신 것을 환영합니다.",
   "hall": {
-    "text": "세계 학술 연구 발표전 hal hal hal. 발표물을 누르면 가운데로 나와 크게 보이고, 설명창에서 이야기를 읽을 수 있습니다.",
+    "text": "세계 학술 연구 발표전 발표물을 누르면 가운데로 나와 크게 보이고, 설명창에서 이야기를 읽을 수 있습니다.",
     "guide": ""
   },
   "exhibits": [
