@@ -1,10 +1,10 @@
 {
   "version": 1,
   "names": {
-    "hall": "Meta Hall hall",
-    "event": "세계 학술 연구 발표전 hal",
-    "sub": "World Research Exposition hall",
-    "venue": "연구 발표 전시장 ja;"
+    "hall": "Meta Hall",
+    "event": "세계 학술 연구 발표전",
+    "sub": "World Research Exposition",
+    "venue": "연구 발표 전시장"
   },
   "greeting": "안녕하세요. Meta Hall hall hall hall에 오신 것을 환영합니다.",
   "hall": {
