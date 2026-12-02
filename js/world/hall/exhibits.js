@@ -25,12 +25,6 @@ function slab(g, art, o){
   const aspect = art.width/art.height, wide = aspect > 2;
   const W = wide ? 1.5 : aspect >= 1 ? 1.15 : 1.15*aspect, H = W/aspect, T = o.thick, glass = o.finish === 'glass';
   const map = tex(art);
-  const sw = Math.min(512, art.width), sh = Math.max(1, Math.round(sw*art.height/art.width));
-  const silTex = tex(canvas(sw, sh, (x,w,h) => {
-    x.fillStyle = '#000'; x.fillRect(0,0,w,h);
-    const t = canvas(w, h, (y,tw,th) => { y.drawImage(art,0,0,tw,th); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#fff'; y.fillRect(0,0,tw,th); });
-    x.drawImage(t,0,0);
-  }));
   const env = { envMap:ENV_SPACE };
   const front = glass
     ? phy({ map, transparent:true, opacity:.88, metalness:.1, roughness:.05, envMapIntensity:1.8, clearcoat:1, clearcoatRoughness:.04, depthWrite:false, ...env })
@@ -44,6 +38,17 @@ function slab(g, art, o){
     const m = plane(g, W, H, end ? front : inner, 0,0, z, 0, i === 0 ? PI : 0, 0);
     if (glass) m.renderOrder = 3;
   }
+  const sh = addSheen(g, art, W, H, T/2 + .004, glass);
+  return { W, H, update:sh.update };
+}
+/* 앞뒤 면 위로 흐르는 빛 띠: 그림의 모양(알파)으로만 보이게 한다 */
+function addSheen(g, art, W, H, z, glass){
+  const sw = Math.min(512, art.width), sh = Math.max(1, Math.round(sw*art.height/art.width));
+  const silTex = tex(canvas(sw, sh, (x,w,h) => {
+    x.fillStyle = '#000'; x.fillRect(0,0,w,h);
+    const t = canvas(w, h, (y,tw,th) => { y.drawImage(art,0,0,tw,th); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#fff'; y.fillRect(0,0,tw,th); });
+    x.drawImage(t,0,0);
+  }));
   const streak = tex(canvas(256, 64, (x,w,h) => {
     const gr = x.createLinearGradient(0,0,w,h*.6);
     [[0,'#000'],[.34,'#000'],[.46,'#5a6a82'],[.5,'#ffffff'],[.54,'#5a6a82'],[.66,'#000'],[1,'#000']].forEach(([k,c]) => gr.addColorStop(k,c));
@@ -51,9 +56,25 @@ function slab(g, art, o){
   }));
   streak.wrapS = streak.wrapT = THREE.RepeatWrapping;
   const sheen = basic({ map:streak, alphaMap:silTex, transparent:true, opacity:glass ? .8 : .95, blending:THREE.AdditiveBlending, depthWrite:false }); sheen.toneMapped = false;
-  plane(g, W, H, sheen, 0,0, T/2 + .004).renderOrder = 4;
-  plane(g, W, H, sheen, 0,0, -T/2 - .004, 0,PI,0).renderOrder = 4;
-  return { W, H, update(time){ streak.offset.x = -((time*.13) % 1); } };
+  plane(g, W, H, sheen, 0,0, z).renderOrder = 4;
+  plane(g, W, H, sheen, 0,0, -z, 0,PI,0).renderOrder = 4;
+  return { update(time){ streak.offset.x = -((time*.13) % 1); } };
+}
+/* 두꺼운 덩어리: 윤곽을 따서 옆면까지 막힌 입체로 만든다. 실패하면 여러 겹을 쌓는 방식(slab)으로 대신한다 */
+function solidSlab(g, art, texArt, o){
+  const aspect = art.width/art.height, W = aspect > 2 ? 1.5 : aspect >= 1 ? 1.15 : 1.15*aspect, H = W/aspect, T = o.thick, glass = o.finish === 'glass';
+  let geo = null; try { geo = solidGeometry(art, W, H, T); } catch (err){}
+  if (!geo) return slab(g, texArt, o);
+  const map = tex(texArt), env = { envMap:ENV_SPACE };
+  const cap = glass
+    ? phy({ map, transparent:true, opacity:.62, metalness:.1, roughness:.05, envMapIntensity:1.8, clearcoat:1, clearcoatRoughness:.04, side:THREE.DoubleSide, depthWrite:false, ...env })
+    : phy({ map, metalness:o.metalness, roughness:o.roughness, envMapIntensity:1.5, clearcoat:.9, clearcoatRoughness:.1, ...env });
+  const side = glass
+    ? phy({ map, transparent:true, opacity:.5, metalness:.1, roughness:.05, envMapIntensity:1.6, clearcoat:1, side:THREE.DoubleSide, depthWrite:false, ...env })
+    : phy({ map, color:'#9aa1b6', metalness:1, roughness:.25, envMapIntensity:1.4, ...env });
+  const m = mesh(g, geo, [cap, side]); if (glass) m.renderOrder = 3;
+  const sh = addSheen(g, art, W, H, T/2 + (geo.userData.bevel || 0) + .004, glass);
+  return { W, H, update:sh.update };
 }
 /* 올린 그림을 작업용 캔버스에 옮긴다 (가장 긴 변 1024px 이하) */
 function artCanvas(img){
@@ -310,7 +331,7 @@ const MODELS = {
     const finish = e && e.finish === 'glass' ? 'glass' : 'metal';
     const put = cnv => {
       while (holder.children.length){ const c = holder.children[0]; holder.remove(c); if (c.geometry && c.geometry.dispose) c.geometry.dispose(); }
-      return slab(holder, cnv, { finish, thick:.16, metalness:.55, roughness:.28 });
+      return solidSlab(holder, cnv, bleedCanvas(cnv), { finish, thick:.16, metalness:.55, roughness:.28 });
     };
     let api = put(canvas(800, 600, (x,w,h) => {
       x.strokeStyle = '#7fb4ff'; x.lineWidth = 10; x.setLineDash([36,24]); x.strokeRect(30,30,w-60,h-60);
@@ -326,7 +347,9 @@ const MODELS = {
   /* 글자 조형: 적은 글자를 두꺼운 금속·유리 조각처럼 */
   lettering(g, e){
     const finish = e && FINISH_INFO.lettering[e.finish] ? e.finish : 'gold';
-    const api = slab(g, letterCanvas(e && e.src ? e.src : (e && e.title) || '', finish), { finish, thick:.2, metalness:1, roughness:.22 });
+    const art = letterCanvas(e && e.src ? e.src : (e && e.title) || '', finish);
+    const full = canvas(art.width, art.height, (x,w,h) => { x.fillStyle = lin(x,0,0,0,h, LETTER_STOPS[finish] || LETTER_STOPS.gold); x.fillRect(0,0,w,h); x.drawImage(art,0,0); });
+    const api = solidSlab(g, art, full, { finish, thick:.2, metalness:1, roughness:.22 });
     return { marks:[mark(g, -api.W/2*.8, api.H/2, .14), mark(g, api.W/2*.8, api.H/2*.8, .14), mark(g, 0, -api.H/2, .14)], update(time){ api.update(time); } };
   },
   /* 누리텍 이름과 로고: 앞면은 붓결이 있는 볼록한 금속, 글자는 크롬 */
