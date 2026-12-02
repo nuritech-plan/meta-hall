@@ -31,7 +31,8 @@ function buildArtWall(g){
   const slab = mesh(g, roundedSlab(4.9,tall,.09,.12), M.white, 0,mid,-3.9); slab.castShadow = true; slab.receiveShadow = true;
   mesh(g, new THREE.BoxGeometry(4.3,.014,.012), M.blue, 0,mid-tall/2-.04,-3.88);
   label(g, 4.6, tall*.94, (x,W,H)=>{
-    const rows = short ? [[.36,.43,'Meta Hall'],[.77,.17,'세계 학술 연구 발표전']] : [[.34,.35,'Meta Hall'],[.66,.13,'세계 학술 연구 발표전'],[.86,.07,'WORLD RESEARCH EXPOSITION']];
+    const N = CONTENT.names, sub = N.sub.trim().toUpperCase();
+    const rows = short ? [[.36,.43,N.hall],[.77,.17,N.event]] : sub ? [[.34,.35,N.hall],[.66,.13,N.event],[.86,.07,sub]] : [[.38,.4,N.hall],[.76,.15,N.event]];
     rows.forEach(([y,s,str],i) => text(x,str,W/2,H*y,H*s, i === 0 ? '#14233b' : i === 1 ? '#1747c9' : '#4b6283',
       { f: i === 1 ? F_KR : F_EN, w: i === 0 ? 600 : 500, sp:H*s*(i === 2 ? .35 : .04), max:W*.94 }));
   }, 0,mid,-3.848, 0, 2048);

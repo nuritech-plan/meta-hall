@@ -68,5 +68,5 @@ function buildLounge(g){
   /* 전시장 안내 */
   const sign = new THREE.Group(); sign.position.set(5.45, 3.2, -4.12); g.add(sign);
   mesh(sign, roundedSlab(2.5,.5,.05,.1), M.navy);
-  label(sign, 2.4,.46, (x,W,H)=>{ text(x,'META HALL',W*.45,H*.34,H*.27,'#8fe9f5',{f:F_EN,w:500,sp:H*.08}); text(x,'연구 발표 전시장',W*.45,H*.73,H*.24,'#eef5ff'); text(x,'↑',W*.91,H*.5,H*.5,'#8fe9f5',{f:F_EN,w:300}); }, 0,0,.03);
+  label(sign, 2.4,.46, (x,W,H)=>{ text(x,CONTENT.names.hall.toUpperCase(),W*.45,H*.34,H*.27,'#8fe9f5',{f:F_EN,w:500,sp:H*.08,max:W*.8}); text(x,CONTENT.names.venue,W*.45,H*.73,H*.24,'#eef5ff',{max:W*.8}); text(x,'↑',W*.91,H*.5,H*.5,'#8fe9f5',{f:F_EN,w:300}); }, 0,0,.03);
 }

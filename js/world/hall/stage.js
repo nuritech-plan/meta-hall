@@ -1,11 +1,13 @@
 'use strict';
 /* 발표물의 배치와 상태: 가는 금속 기둥 위에 떠서 돌고, 고르면 정가운데로 나와 커진다 */
-const SPOTS = [-125,-75,-25,25,75,125];            // 입구 맞은편(0°)에서 잰 각도. 입구 쪽은 비워 둔다
-const PILLAR = [.62,.8,.98,.98,.8,.62];           // 기둥 높이: 먼 것일수록 조금 높게
-const PILLAR_TALL = [.36,1.22,1.5,1.5,1.22,.36];   // 세로 화면은 좁아서 앞뒤가 겹치지 않게 높이 차를 더 둔다
 const FLOAT = .86;
+/* 입구 맞은편(0°)에서 잰 각도. 입구 쪽은 비워 두고, 개수가 늘수록 넓게 퍼진다 (6점이면 ±25, ±75, ±125°) */
+const spots = (n, tall) => { const span = Math.min(n > 6 ? (tall ? 200 : 230) : 250, (n-1)*50); return Array.from({ length:n }, (_,i) => n < 2 ? 0 : -span/2 + i*span/(n-1)); };
+/* 기둥 높이: 먼 것(cos 가 큰 것)일수록 조금 높게. 세로 화면은 좁아서 앞뒤가 겹치지 않게 높이 차를 더 둔다 */
+const ramp = (pts, c) => { for (let i=1;i<pts.length;i++) if (c <= pts[i][0]) return lerp(pts[i-1][1], pts[i][1], clamp((c-pts[i-1][0])/(pts[i][0]-pts[i-1][0]),0,1)); return pts[pts.length-1][1]; };
+const pillarHeight = (c, tall) => ramp(tall ? [[-.6,.36],[.26,1.22],[.9,1.5]] : [[-.6,.6],[.26,.8],[.9,.98]], c);
 /* 아래에서 올려다봐도 모양이 보이도록 앞으로 기울이는 각도 */
-const TILT = { riemann:.62, planet:.78, superconductor:.34 };
+const TILT = { riemann:.62, planet:.78, superconductor:.34, crystal:.2 };
 const Stage = {
   items:[], selected:-1, zoom:1, centerY:HALL.daisH + 3.45, group:null,
   frac:{ w:.4, h:.6 },        // 크게 본 발표물이 화면에서 차지하는 비율 (설명선 배치에 쓴다)
@@ -14,8 +16,9 @@ const Stage = {
     const pole = metal('#4a5f8a', { roughness:.15, envMapIntensity:1.5 }), foot = metal('#202d48', { roughness:.2, envMapIntensity:1.2 });
     const cyan = glowMat('#35d6e8',1.1), blue = glowMat('#2458d8',1);
     const beamTex = tex(canvas(64,256,(x,W,H)=>{ x.fillStyle = lin(x,0,0,0,H,['rgba(255,255,255,0)','rgba(255,255,255,.3)','rgba(255,255,255,1)']); x.fillRect(0,0,W,H); }));
-    this.items = EXHIBIT_KEYS.map((key,i) => {
-      const h = PILLAR[i], pillar = new THREE.Group(); g.add(pillar);
+    const list = CONTENT.exhibits, angles = spots(list.length);
+    this.items = list.map((e,i) => {
+      const key = e.model, h = pillarHeight(Math.cos(angles[i]*DEG), false), pillar = new THREE.Group(); g.add(pillar);
       /* 지름 13cm 남짓의 가는 기둥, 작은 받침과 빛이 나오는 머리 */
       const B = new Batch();
       B.add(new THREE.CylinderGeometry(.062,.068,h,32), pole, 0,h/2,0);
@@ -31,30 +34,33 @@ const Stage = {
       mesh(pillar, new THREE.CylinderGeometry(.5,.075,.72,48,1,true), beamMat, 0,h+.4,0);
       const glow = additive('#7fe4ff', .4);
       plane(pillar, .55,.55, glow, 0,h+.055,0, -PI/2);
-      const name = label(pillar, .6,.15, (x,W,H)=>{ rrect(x,4,4,W-8,H-8,H*.2,'rgba(3,9,20,.82)'); x.strokeStyle = 'rgba(95,216,255,.55)'; x.lineWidth = 3; x.stroke(); text(x,EXHIBIT_NAMES[i],W/2,H/2,H*.48,'#d4f1ff',{w:500,max:W*.9}); }, 0,.16,.25, 0, 512);
+      const name = label(pillar, .6,.15, (x,W,H)=>{ rrect(x,4,4,W-8,H-8,H*.2,'rgba(3,9,20,.82)'); x.strokeStyle = e.color; x.globalAlpha = .8; x.lineWidth = 3; x.stroke(); x.globalAlpha = 1; text(x,e.name,W/2,H/2,H*.48,'#d4f1ff',{w:500,max:W*.9}); }, 0,.16,.25, 0, 512);
+      name.renderOrder = 4;                        // 단상의 거울(1)보다 나중에 그려, 거울이 글자를 덮어 어둡게 하지 않게
       /* 발표물 */
       const item = new THREE.Group(); g.add(item);
       const tilt = new THREE.Group(); tilt.position.y = CENTER[key] || 0; item.add(tilt);
       const spin = new THREE.Group(); tilt.add(spin);
-      const model = MODELS[key](spin);
+      const model = MODELS[key](spin, e);
       const hit = mesh(item, new THREE.SphereGeometry(.66,16,12), basic({})); hit.visible = false;
       hit.userData.act = 'exhibit'; hit.userData.index = i; hit.userData.zone = 1; clickables.push(hit);
-      return { key, i, pillar, name, item, tilt, spin, anim:model.update, marks:model.marks, beamMat, glow, h, k:0, rx:0, ry:0, phase:0, hold:0, anchor:V3(), base:1 };
+      return { key, i, ang:angles[i], pillar, name, item, tilt, spin, anim:model.update, marks:model.marks, beamMat, glow, h, k:0, rx:0, ry:0, phase:0, hold:0, anchor:V3(), base:1 };
     });
     this.layout();
   },
   /* 화면 모양에 맞춘 배치: 세로 화면은 좁고 깊은 타원, 가로 화면은 넓은 원 */
   layout(){
     if (!this.items.length) return;
-    const tall = innerWidth < innerHeight, ax = tall ? 2.55 : 4.85, az = tall ? 4.9 : 5.0, view = hallStop();
+    const tall = innerWidth < innerHeight, n = this.items.length, crowd = clamp((n-6)/4, 0, 1), view = hallStop();
+    const ax = (tall ? 2.55 : 4.85)*(tall ? 1 : lerp(1, 1.12, crowd)), az = tall ? 4.9 : 5.0, size = lerp(1, tall ? .75 : .8, crowd);      // 많아지면 조금 넓게, 조금 작게
+    const angles = spots(n, tall);
     this.items.forEach((o,i) => {
-      const a = SPOTS[i]*DEG, x = Math.sin(a)*ax, z = -Math.cos(a)*az, y = HALL.daisH;
-      const h = (tall ? PILLAR_TALL : PILLAR)[i], wide = tall ? .8 : 1;
+      o.ang = angles[i]; const a = o.ang*DEG, c = Math.cos(a), x = Math.sin(a)*ax, z = -c*az, y = HALL.daisH;
+      const h = pillarHeight(c, tall), wide = tall ? .8 : 1;
       o.pillar.position.set(x, y, z); o.pillar.scale.set(wide, h/o.h, wide);
-      const far = tall ? 1.4 : [1,1.25,1.55,1.55,1.25,1][i];                    // 먼 이름표는 조금 크게
+      const far = tall ? 1.4 : lerp(1, 1.55, clamp((c + .57)/1.47, 0, 1));                 // 먼 이름표는 조금 크게
       o.name.scale.set(far, far*wide*o.h/h, 1); o.name.position.y = .16*far;         // 글자는 눌리지 않게
       o.pillar.rotation.y = Math.atan2(-x, view - z);
-      o.base = tall ? .76 : 1.1; o.anchor.set(x, y + h + (tall ? .72 : FLOAT), z);
+      o.base = (tall ? .76 : 1.1)*size; o.anchor.set(x, y + h + (tall ? .72 : FLOAT), z);
     });
   },
   select(i){

@@ -2,7 +2,7 @@
 /* 설명창(프롬프터): 고른 발표물의 글이 천천히 위로 흐른다.
    손가락·마우스로 위아래로 밀 수 있고, 누르고 있는 동안은 불투명해지며 흐름이 멈춘다 */
 const Prompter = {
-  SPEED:17,           // 저절로 흐르는 빠르기 (px/초)
+  SPEED:8.5,          // 저절로 흐르는 빠르기 (px/초)
   pos:0, wait:0, drag:null, v:0, flash:0, open:false,
   get width(){ return this.open ? this.box.offsetWidth : 0; },
   max(){ return Math.max(this.inner.offsetHeight - this.view.clientHeight*.55, 0); },
@@ -29,6 +29,7 @@ const Prompter = {
   bind(){
     this.box = $('#prompter'); this.view = $('#pbody'); this.inner = $('#pinner');
     $('#pclose').addEventListener('click', () => Stage.clear());
+    $('#pfeel').addEventListener('click', () => PostitUI.open(Stage.selected));
     this.box.addEventListener('pointerdown', e => {
       if (e.target.closest('button') || this.drag) return;
       this.drag = { id:e.pointerId, y:e.clientY, t:e.timeStamp }; this.v = 0; this.flash = 0; this.box.classList.add('hold');

@@ -108,10 +108,11 @@ function buildDome(g){
   /* 입구 맞은편의 전시관 이름 */
   const tc = canvas(2048,512,(x,W,H)=>{
     x.save(); x.shadowColor = 'rgba(70,170,255,.9)'; x.shadowBlur = 40;
-    text(x,'Meta Hall',W/2,H*.38,H*.5, lin(x,0,H*.16,0,H*.62,['#ffffff','#cfe0fa','#6a88c0','#f6faff','#7ba0d4']), { f:F_EN, w:600, sp:H*.03, max:W*.94 });
+    const N = CONTENT.names;
+    text(x,N.hall,W/2,H*.38,H*.5, lin(x,0,H*.16,0,H*.62,['#ffffff','#cfe0fa','#6a88c0','#f6faff','#7ba0d4']), { f:F_EN, w:600, sp:H*.03, max:W*.94 });
     x.restore();
-    text(x,'세계 학술 연구 발표전',W/2,H*.76,H*.12,'#b4dcf8',{ sp:H*.04, max:W*.9 });
-    text(x,'WORLD RESEARCH EXPOSITION',W/2,H*.93,H*.065,'#4fa6cc',{ f:F_EN, w:500, sp:H*.05 });
+    text(x,N.event,W/2,N.sub.trim() ? H*.76 : H*.82,H*.12,'#b4dcf8',{ sp:H*.04, max:W*.9 });
+    if (N.sub.trim()) text(x,N.sub.trim().toUpperCase(),W/2,H*.93,H*.065,'#4fa6cc',{ f:F_EN, w:500, sp:H*.05, max:W*.9 });
   });
   const tm = basic({ map:tex(tc), transparent:true, depthWrite:false, opacity:.85 }); tm.toneMapped = false; hallSign = tm;
   plane(g, 22,5.5, tm, 0,8.8,-30);

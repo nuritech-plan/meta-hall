@@ -4,13 +4,25 @@ const HUD = {
   cache:new Map(),
   /* key 의 값이 달라졌을 때만 apply 실행 */
   set(key, value, apply){ if (this.cache.get(key) !== value){ this.cache.set(key, value); apply(value); } },
+  /* 발표물 고르기 버튼: 등록한 발표물마다 하나. 왼쪽 띠는 그 발표물의 포스트잇 색 */
+  tabs(){
+    const bar = $('#topbar'), n = CONTENT.exhibits.length;
+    CONTENT.exhibits.forEach((e,i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.dataset.ex = i; b.setAttribute('aria-pressed','false');
+      b.textContent = e.name; b.title = e.title; b.style.setProperty('--c', e.color); bar.appendChild(b);
+    });
+    document.documentElement.classList.toggle('many', n > 7);
+    document.documentElement.style.setProperty('--menu-n', n + 1);                 // 메뉴가 차지하는 줄 수 (css/hud.css)
+    document.documentElement.style.setProperty('--menu-n2', Math.ceil(n/2) + 1);
+  },
   card(on){
     const box = $('#card');
     if (!on){ box.classList.remove('show'); return; }
     box.textContent = '';
     const add = (cls, tag, text) => { const el = document.createElement(tag); if (cls) el.className = cls; el.textContent = text; box.appendChild(el); };
-    add('','h2',CONTENT.hall.title);
-    if (CONTENT.hall.text) add('','p',CONTENT.hall.text);
+    add('','h2',CONTENT.names.event);
+    const lead = CONTENT.names.event + '. ', words = CONTENT.hall.text.startsWith(lead) ? CONTENT.hall.text.slice(lead.length) : CONTENT.hall.text;       // 제목과 같은 첫 문장은 줄인다
+    if (words) add('','p',words);
     add('how','div','드래그해서 둘러보기 · 위로 스크롤하면 로비로');
     add('listen','div','화면을 한 번 누르면 음성 안내가 나옵니다');
     box.classList.add('show');

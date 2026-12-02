@@ -32,10 +32,11 @@
 @media (orientation:portrait){
   :root{--menu-w:66px; --menu-h:26px; --menu-gap:3px}
   #topbar button{font-size:11px;letter-spacing:-.05em;border-radius:6px}
+  :root.many{--menu-h:23px; --menu-gap:2px}
 }
 /* 낮은 가로 화면: 두 줄로 세워 설명창 자리를 남긴다 */
 @media (orientation:landscape) and (max-height:520px){
-  :root{--menu-w:150px; --menu-h:27px; --menu-end:calc(var(--menu-top) + 4 * var(--menu-h) + 3 * var(--menu-gap))}
+  :root{--menu-w:150px; --menu-h:27px; --menu-end:calc(var(--menu-top) + var(--menu-n2) * var(--menu-h) + (var(--menu-n2) - 1) * var(--menu-gap))}
   #topbar{display:grid;grid-template-columns:1fr 1fr}
   #topbar #brand{grid-column:1 / -1}
   #topbar button{font-size:11.5px}

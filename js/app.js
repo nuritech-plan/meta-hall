@@ -87,11 +87,11 @@ function step(dt){
 
 /* 3D 를 열 수 없을 때의 글 화면 */
 function fail(msg){
-  ['#loader','#gl','#track','#menu','#tools','#hint','#card','#bubble','#topbar','#modal','#news','#prompter','#callouts','#mbHero','#mbBg','#mbModal','#mbViewer'].forEach(s => { const el = $(s); if (el) el.remove(); });
+  ['#loader','#gl','#track','#menu','#tools','#hint','#card','#bubble','#topbar','#modal','#news','#prompter','#postit','#callouts','#mbHero','#mbBg','#mbModal','#mbViewer'].forEach(s => { const el = $(s); if (el) el.remove(); });
   const C = CONTENT || DEFAULT_CONTENT;
   const d = document.createElement('div'); d.id = 'fallback';
   const add = (tag, text) => { const el = document.createElement(tag); el.textContent = text; d.appendChild(el); };
-  add('h1',C.hall.title); add('p',msg);
+  add('h1',C.names.event); add('p',msg);
   C.exhibits.forEach(e => { add('h2',e.title); add('p',e.presenter); e.text.split(/\n{2,}/).forEach(t => add('p',t)); });
   document.body.appendChild(d); document.documentElement.style.overflow = document.body.style.overflow = 'auto';
 }
@@ -102,11 +102,22 @@ async function fontSample(){
   parts.push(...await Promise.all(files.map(u => fetch(u).then(r => r.ok ? r.text() : '').catch(() => ''))));
   return [...new Set(parts.join('').match(/[^\x00-\x1f]/gu))].join('');
 }
+/* 등록한 이름 네 가지를 화면의 글에 적용한다 (3D 안의 간판은 각 파일에서 CONTENT.names 로 그린다) */
+function applyNames(){
+  const N = CONTENT.names, set = (sel, attr, v) => { const el = document.querySelector(sel); if (el) el.setAttribute(attr, v); };
+  document.title = `${N.hall} · ${N.event}`;
+  set('meta[name="description"]', 'content', `${N.hall} — ${N.event}${N.sub.trim() ? ' · ' + N.sub.trim() : ''}`);
+  set('meta[name="apple-mobile-web-app-title"]', 'content', N.hall);
+  set('#gl', 'aria-label', `3D 가상 ${N.venue}`);
+  $('#loader b').textContent = N.hall;
+  $('#menu strong').textContent = N.venue; $('#menu span').textContent = N.hall.toUpperCase();
+  NAMES[1] = N.venue;
+}
 const within = (promise, ms) => Promise.race([promise, new Promise(r => setTimeout(r, ms))]);
 async function boot(){
   const progress = async (v, msg) => { $('#prog').style.width = v+'%'; if (msg) $('#lmsg').textContent = msg; await new Promise(r=>setTimeout(r,30)); };
   try {
-    await loadContent();
+    await loadContent(); applyNames();
     if (!window.THREE) return fail('3D 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 새로고침해 주세요.');
     await progress(8);
     if (document.fonts){
@@ -122,12 +133,12 @@ async function boot(){
     android = buildAndroid(); android.root.scale.setScalar(1.05); android.root.position.set(-.95,0,-2.36); android.root.rotation.y = .17; lobby.add(android.root);
     androidShadow = contactShadow(lobby,-.95,-2.36,.9,.7,.4);
     await progress(66,'우주의 유리 돔을 짓고 있습니다');
-    Banners.build(lobby);
+    Banners.build(lobby); PostIts.build(lobby);
     const { hall, near, deep: stageDeep } = buildHall(); deep = stageDeep; await progress(90,'발표물을 올리고 있습니다');
     zones.push([lobby, shell, near],[hall]);     // 로비 쪽은 전시장에 들어서면 그리지 않는다
     await within(Promise.all(pendingImages), 6000);
     await progress(95,'조명을 켜고 있습니다');
-    setupReflection(); Modal.bind(); Reception.bind(); BannerUI.bind(); Prompter.bind(); Callouts.bind(); bindInput(); resize();
+    setupReflection(); Modal.bind(); Reception.bind(); BannerUI.bind(); Prompter.bind(); Callouts.bind(); PostitUI.bind(); HUD.tabs(); bindInput(); resize();
     renderer.compile(scene, camera); warmUp();
     await progress(100);
     requestAnimationFrame(t => { prevT = t; STATE.started = true; frame(t); $('#loader').classList.add('done'); setTimeout(()=>$('#loader').remove(), 900); });

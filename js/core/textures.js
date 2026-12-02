@@ -20,6 +20,7 @@ function text(x, str, px, py, size, color, o={}){
     const total = ws.reduce((a,b)=>a+b,0) + sp*(chars.length-1);
     let cx = x.textAlign === 'center' ? px - total/2 : x.textAlign === 'right' ? px - total : px;
     x.textAlign = 'left';
+    if (o.max && total > o.max){ const k = o.max/total; x.translate(cx,0); x.scale(k,1); x.translate(-cx,0); }          // 칸보다 길면 가로로 줄인다
     chars.forEach((ch,i)=>{ x.fillText(ch,cx,py); cx += ws[i] + sp; });
   }
   x.restore();

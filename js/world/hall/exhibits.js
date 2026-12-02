@@ -1,7 +1,7 @@
 'use strict';
-/* 발표물 6점의 모형. 각 함수는 반지름 0.6 안팎의 모형을 group 에 만들고 { update(t), marks } 를 돌려준다.
-   marks: 설명선이 시작하는 점들. 순서는 content/defaults.js 의 callouts 와 같다.
-   모형의 순서는 content/schema.js 의 EXHIBIT_KEYS 와 같다 */
+/* 발표물 모형. 각 함수는 반지름 0.6 안팎의 모형을 group 에 만들고 { update(t), marks } 를 돌려준다.
+   두 번째 인자 e 는 그 발표물의 등록 내용(사진 액자가 사진을 쓴다).
+   marks: 설명선이 시작하는 점들. 개수는 content/schema.js 의 MODEL_INFO 와 같고, 순서는 callouts 와 같다 */
 /* 스스로 은은하게 빛나는 금속: 어두운 전시장에서도 색이 살아 있게 */
 const gem = (color, glow=.22, o={}) => metal(color, { roughness:.18, emissive:new THREE.Color(color), emissiveIntensity:glow, envMapIntensity:1.8, ...o });
 function bond(B, a, b, r, mat){
@@ -149,6 +149,51 @@ const MODELS = {
     return { marks:[mark(magnet, .1,.045,.17), mark(magnet, -.46,.2,0), mark(g, ...P(0,4,0).toArray()), mark(g, ...P(4,4,1).toArray())],
       update(time){ magnet.position.y = .22 + .055*Math.sin(time*1.4); rotor.rotation.y = -time*.8; mist.material.opacity = .24 + .08*Math.sin(time*1.4); } };
   },
+  /* 사진 액자: 등록한 사진을 금속 틀에 담아 띄운다 (사진이 없으면 안내 그림) */
+  photo(g, e){
+    const W = .98, H = .74, c = canvas(800,600,(x,w,h) => {
+      x.fillStyle = lin(x,0,0,w,h,['#16264a','#0b1630']); x.fillRect(0,0,w,h);
+      text(x,'사진을 올려 주세요',w/2,h/2,h*.09,'#9bb6e0');
+    });
+    const t = tex(c); useImage(e && e.image, c, t); preloadTextures.push(t);
+    const frame = gem('#9fb4d8', .18, { roughness:.12 });
+    mesh(g, roundedSlab(W+.1, H+.1, .05, .035, .01), frame);
+    const face = basic({ map:t, color:'#f2f6ff' }); face.toneMapped = false;
+    plane(g, W, H, face, 0,0,.0275);
+    const back = basic({ map:t, color:'#8a96ae' }); back.toneMapped = false;
+    plane(g, W, H, back, 0,0,-.0275, 0,PI,0);
+    const edge = glowMat('#6fe0ff', .9);
+    for (const y of [H/2+.058, -H/2-.058]) mesh(g, new THREE.BoxGeometry(W+.12,.008,.012), edge, 0,y,.0);
+    return { marks:[mark(g, -W/2,H/2,.04), mark(g, W/2,H/2,.04), mark(g, 0,-H/2,.04)], update(){} };
+  },
+  /* 빛나는 수정: 안에서 빛나는 심과 그 둘레를 도는 고리 */
+  crystal(g){
+    const geo = new THREE.OctahedronGeometry(.4,0); geo.scale(.82,1.3,.82);
+    mesh(g, geo, glassMat({ color:'#5ad0ff', edge:'#e8fbff', alpha:.5, rim:.8, shine:1.4, side:THREE.DoubleSide }));
+    const inner = new THREE.OctahedronGeometry(.2,0); inner.scale(.82,1.3,.82);
+    const core = mesh(g, inner, gem('#8f7bff', .9));
+    halo(core, .34, '#7a8cff', .5);
+    const ring = new THREE.Group(); ring.rotation.x = PI/2 - .4; g.add(ring);
+    mesh(ring, new THREE.TorusGeometry(.52,.006,8,96), gem('#bff4ff', .7));
+    const sparks = [0,1,2].map(n => { const b = ball(ring, .026, glowMat('#ffffff',1.3), .52,0,0); halo(b, .07, '#6fe6ff', .6); return { b, n }; });
+    return { marks:[mark(g, 0,.52,0), mark(g, .27,0,.12), mark(ring, .52,0,0)],
+      update(time){ core.rotation.y = time*.9; ring.rotation.z = time*.35; sparks.forEach(s => { const a = time*1.1 + s.n*TAU/3; s.b.position.set(Math.cos(a)*.52, Math.sin(a)*.52, 0); }); } };
+  },
+  /* 금속 매듭: 무지갯빛 금속의 (2,3) 매듭과 가운데의 빛 */
+  knot(g){
+    const R = .3, K = u => { const q = 1.5*u, k = (2 + Math.cos(q))*.5*R; return [Math.cos(u)*k, Math.sin(u)*k, Math.sin(q)*.5*R]; };
+    mesh(g, new THREE.TorusKnotGeometry(R*1.0, .085, 200, 18, 2, 3), metal('#8fb4ff', { roughness:.14, iridescence:1, iridescenceIOR:1.7, iridescenceThicknessRange:[180,520], envMap:ENV_SPACE, envMapIntensity:2, emissive:new THREE.Color('#2a4bd8'), emissiveIntensity:.3 }));
+    const core = ball(g, .05, glowMat('#ffffff',1.3), 0,0,0); halo(core, .2, '#6fb0ff', .5);
+    return { marks:[mark(g, ...K(.5)), mark(g, ...K(2.4)), mark(g, ...K(4.6))], update(time){ core.scale.setScalar(1 + .25*Math.sin(time*2.4)); } };
+  },
+  /* 유리 구슬: 속에서 두 고리가 서로 다른 방향으로 돈다 */
+  orb(g){
+    mesh(g, new THREE.SphereGeometry(.45,48,32), glassMat({ color:'#7ab8ff', edge:'#ffffff', alpha:.16, rim:.7, shine:1.2 })).renderOrder = 3;
+    const core = ball(g, .09, glowMat('#ffd27a',1.3), 0,0,0); halo(core, .28, '#ffb050', .6);
+    const rings = [[.3,'#4fe0f4',.2,0],[.37,'#c08bff',-.9,.6]].map(([r,c,rx,rz]) => { const s = new THREE.Group(); s.rotation.set(rx,0,rz); g.add(s); mesh(s, new THREE.TorusGeometry(r,.008,8,96), gem(c,.8)); const b = ball(s, .03, glowMat('#ffffff',1.3), r,0,0); halo(b, .08, c, .6); return { s, b, r }; });
+    return { marks:[mark(g, 0,.45,0), mark(rings[0].s, .3,0,0), mark(rings[1].s, -.37,0,0)],
+      update(time){ rings.forEach((o,i) => { o.s.rotation.y = time*(i ? -.7 : .9); const a = time*1.4 + i*2; o.b.position.set(Math.cos(a)*o.r, Math.sin(a)*o.r, 0); }); } };
+  },
   /* 누리텍 이름과 로고: 앞면은 붓결이 있는 볼록한 금속, 글자는 크롬 */
   nuritech(g){
     /* 글자: 가운데에 지평선이 비친 크롬 */
@@ -202,6 +247,6 @@ const MODELS = {
   }
 };
 /* 누리텍 글자는 뒷면에서 거꾸로 보이므로, 단상에 있을 때는 한 바퀴 돌지 않고 좌우로만 흔든다 */
-const SWAY = { nuritech:true, riemann:false };
+const SWAY = { nuritech:true, photo:true };
 /* 크게 볼 때 화면 정가운데에 오도록 올리거나 내리는 높이 (모형 좌표) */
-const CENTER = { riemann:0, superconductor:.06, nuritech:.04 };
+const CENTER = { superconductor:.06, nuritech:.04 };
