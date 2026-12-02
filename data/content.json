@@ -209,6 +209,32 @@
       ],
       "src": "",
       "finish": "metal"
+    },
+    {
+      "id": "7qrlppd",
+      "model": "lettering",
+      "name": "아인슈타인",
+      "title": "아인슈타인",
+      "presenter": "",
+      "text": "",
+      "color": "#ffc4e1",
+      "image": "",
+      "callouts": [
+        {
+          "title": "",
+          "text": ""
+        },
+        {
+          "title": "",
+          "text": ""
+        },
+        {
+          "title": "",
+          "text": ""
+        }
+      ],
+      "src": "아인슈타인\nE=mc²",
+      "finish": "steel"
     }
   ],
   "postit": {
