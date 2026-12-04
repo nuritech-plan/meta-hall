@@ -233,7 +233,7 @@
           "text": ""
         }
       ],
-      "src": "𝒆𝒊𝒙\n=cos𝒙\n+𝒊\nsin𝒙",
+      "src": "eⁱˣ = cos(x) + i·sin(x)",
       "finish": "gold"
     }
   ],
