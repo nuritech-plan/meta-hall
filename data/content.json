@@ -190,7 +190,7 @@
       "name": "아인슈타인",
       "title": "아인슈타인",
       "presenter": "",
-      "text": "배경없는 png 이미지를 등록하면 이렇게 메타홀이 이렇게 조형물로 만들어 드립니다.",
+      "text": "배경없는 png 이미지를 등록하면 메타홀이 이렇게 조형물로 만들어 드립니다.",
       "color": "#7de8c6",
       "image": "uploads/20261204055129-9ad01274.png",
       "callouts": [
@@ -234,7 +234,7 @@
         }
       ],
       "src": "eⁱˣ = cos(x) + i·sin(x)",
-      "finish": "gold"
+      "finish": "copper"
     }
   ],
   "postit": {
