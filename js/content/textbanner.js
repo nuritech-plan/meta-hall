@@ -10,7 +10,7 @@ const TEXT_SHAPE = { stand:[600,1800], slide:[1200,900] };       // 크게 보�
 const TEXT_ALIGN = { left:'왼쪽', center:'가운데', right:'오른쪽' };
 const TEXT_SIZE = { min:2, max:30 };
 const TEXT_PAD = .07, TEXT_LINE = 1.35;                        // 둘레 여백(가로폭 비율), 줄 간격(글자 크기 배)
-const textDefault = shape => ({ text:'', size:shape === 'slide' ? 6 : 11, font:'sans', align:'center', color:'#ffffff', bg:'#6446e8', shape });
+const textDefault = shape => ({ text:'', size:shape === 'slide' ? 6 : 11, font:'sans', align:'center', color:'#ffffff', bg:'#1c2b5a', shape });
 
 /* 저장된 값을 안전한 값으로 고친다. 글이 비어 있으면 글자 베너가 아니다(null) */
 function normalizeDesign(v, shape){

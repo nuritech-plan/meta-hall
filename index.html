@@ -3,14 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="NURITECH 3D 메타 오피스 · 디지털 사이니지, 키오스크, 소프트웨어">
-<title>NURITECH 메타 오피스</title>
+<!-- 보안: 아래에 적은 곳의 파일만 불러온다. 외부 라이브러리·글꼴의 주소를 바꾸면 여기도 함께 바꾼다 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="Meta Hall — 세계 각국의 연구 성과를 만나는 가상 3D 전시">
+<title>Meta Hall · 세계 학술 연구 발표전</title>
 <!-- 웹앱: 홈 화면에 설치할 때 쓰는 정보와 아이콘 -->
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0e0c16">
+<meta name="theme-color" content="#02050c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="NURITECH">
+<meta name="apple-mobile-web-app-title" content="Meta Hall">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -22,35 +25,47 @@
 <link rel="stylesheet" href="css/news.css">
 <link rel="stylesheet" href="css/main-banner.css">
 <link rel="stylesheet" href="css/banner.css">
+<link rel="stylesheet" href="css/prompter.css">
+<link rel="stylesheet" href="css/postit.css">
+<link rel="stylesheet" href="css/callouts.css">
 <link rel="stylesheet" href="css/responsive.css">
 <link rel="stylesheet" href="css/performance.css">
 </head>
 <body>
-<canvas id="gl" aria-label="NURITECH 3D 메타 오피스"></canvas>
+<canvas id="gl" aria-label="3D 가상 연구 발표 전시장"></canvas>
 <div id="track" aria-hidden="true"></div>
 
-<!-- 전시관에서만 보이는 상단 버튼 줄. 버튼 폭이 스크롤 게이지 역할을 한다 -->
-<nav id="topbar" aria-label="전시관 이동">
-  <button id="brand" type="button" data-go="0" aria-label="로비로 이동"><i></i><b>NURITECH</b></button>
-  <button class="tab" type="button" data-go="1">디지털 사이니지</button>
-  <button class="tab" type="button" data-go="2">키오스크</button>
-  <button class="tab" type="button" data-go="3">소프트웨어</button>
-  <button class="tab" type="button" data-go="4">포트폴리오</button>
+<!-- 전시장에서 보이는 오른쪽 세로 메뉴: 로비로 돌아가기와 발표물 고르기 -->
+<nav id="topbar" aria-label="발표물 고르기">
+  <button id="brand" type="button" data-go="0" aria-label="로비로 이동">로비</button>
 </nav>
-<div id="tools"><button id="meet" type="button" aria-pressed="false" hidden>알림</button><button id="sound" type="button" aria-label="음성 안내 끄기" title="음성 안내 끄기"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M3 9h4l5-4.5v15L7 15H3z"/><path class="wave" d="M15.5 9a4.3 4.3 0 0 1 0 6M18.3 6.3a8.2 8.2 0 0 1 0 11.4"/><path class="slash" d="M3.5 3.5l17 17"/></svg></button></div>
+<div id="tools"><button id="meet" type="button" aria-pressed="false" hidden>알림</button><button id="postitBtn" type="button" hidden>📝 포스트잇</button><button id="sound" type="button" aria-label="음성 안내 끄기" title="음성 안내 끄기"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M3 9h4l5-4.5v15L7 15H3z"/><path class="wave" d="M15.5 9a4.3 4.3 0 0 1 0 6M18.3 6.3a8.2 8.2 0 0 1 0 11.4"/><path class="slash" d="M3.5 3.5l17 17"/></svg></button></div>
 
-<nav id="menu" aria-label="전시관 바로가기">
-  <button type="button" data-go="1"><svg viewBox="0 0 32 32"><rect x="3" y="6" width="26" height="17" rx="1.5"/><path d="M11 28h10M16 23v5M7 18l6-6 4 4 3-3 5 5"/></svg><strong>디지털 사이니지</strong><span>DIGITAL SIGNAGE</span></button>
-  <button type="button" data-go="2"><svg viewBox="0 0 32 32"><rect x="9" y="3" width="14" height="19" rx="2"/><path d="M12 7h8M12 11h8M16 22v6M9 28h14"/></svg><strong>키오스크</strong><span>KIOSK</span></button>
-  <button type="button" data-go="3"><svg viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="22" rx="2"/><path d="M3 11h26M12 15l-4 4 4 4M20 15l4 4-4 4"/></svg><strong>소프트웨어</strong><span>SOFTWARE</span></button>
-  <button type="button" data-go="4"><svg viewBox="0 0 32 32"><path d="M4 4h10v10H4zM18 4h10v10H18zM4 18h10v10H4zM18 18h10v10H18z"/></svg><strong>포트폴리오</strong><span>PORTFOLIO</span></button>
+<nav id="menu" aria-label="전시장 바로가기">
+  <button type="button" data-go="1"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 25a13 13 0 0 1 26 0M2 25h28M16 12v13M8 25c0-8 4-13 8-13s8 5 8 13M16 7v5"/></svg><strong></strong><span></span></button>
 </nav>
 
 <aside id="card" aria-live="polite"></aside>
-<div id="hint">스크롤하면 전시관으로 이동합니다</div>
+<!-- 포스트잇 붙이기: ui/postit.js -->
+<div id="postit" hidden><div class="pbox" role="dialog" aria-modal="true" aria-labelledby="pit">
+  <h3 id="pit">포스트잇 붙이기</h3>
+  <p class="ps">1. 마음에 든 전시물을 고르세요</p><div id="pex" class="chips"></div>
+  <p class="ps">2. 느낌을 고르세요</p><div id="pre" class="feel"></div>
+  <p id="pmsg" role="status"></p>
+  <div class="pact"><button id="pgo" type="button" disabled>벽에 붙이기</button><button id="pno" type="button">닫기</button></div>
+</div></div>
+<div id="hint">스크롤하면 전시장으로 이동합니다</div>
 <div id="bubble" role="status"></div>
 <div id="modal" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="mt"><canvas id="mc" width="960" height="600"></canvas><div class="txt"><h3 id="mt"></h3><p id="md"></p><button id="mx" type="button">닫기</button></div></div></div>
-<aside id="news" aria-label="누리텍 알림" hidden><div class="nh"><div><b>누리텍 알림</b><p id="newshello"></p></div><div class="nb"><button id="newsall" type="button" hidden>알림 목록</button><button id="newsx" type="button">닫기</button></div></div><div id="newslist" data-scroll tabindex="0"></div></aside>
+<aside id="news" aria-label="전시 알림" hidden><div class="nh"><div><b>전시 알림</b><p id="newshello"></p></div><div class="nb"><button id="newsall" type="button" hidden>알림 목록</button><button id="newsx" type="button">닫기</button></div></div><div id="newslist" data-scroll tabindex="0"></div></aside>
+<!-- 설명창(프롬프터): ui/prompter.js -->
+<aside id="prompter" aria-labelledby="ptitle" hidden>
+  <header><div><h2 id="ptitle"></h2><p id="pwho"></p></div><button id="pclose" type="button">닫기</button></header>
+  <div id="pbody" data-scroll tabindex="0" aria-label="발표 설명"><div id="pinner"><div id="ptext"></div></div></div>
+  <footer><span>위아래로 밀어 넘기기</span><button id="pfeel" type="button">😍 느낌 남기기</button></footer>
+</aside>
+<!-- 크게 본 발표물에서 뻗는 설명선: ui/callouts.js -->
+<div id="callouts"><svg id="clines" aria-hidden="true"></svg><div id="clabels"></div></div>
 <!-- 슬라이드 베너(벽 디스플레이)의 조작 버튼 -->
 <div class="mb-hero" id="mbHero" role="group" aria-label="슬라이드 베너">
   <div class="mb-navi">
@@ -91,7 +106,7 @@
   <svg viewBox="0 0 26 26" aria-hidden="true"><path d="m4 4 18 18M22 4 4 22"/></svg></button>
   <a class="mb-viewer-link" id="mbViewLink" target="_blank" rel="noopener noreferrer" hidden></a>
 </div>
-<div id="loader"><b>NURITECH</b><div class="bar"><i id="prog"></i></div><small id="lmsg">메타 오피스의 문을 준비하고 있습니다</small></div>
+<div id="loader"><b></b><div class="bar"><i id="prog"></i></div><small id="lmsg">가상 전시장의 문을 준비하고 있습니다</small></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" crossorigin="anonymous"></script>
 <!-- 아래 순서를 지켜야 한다: 앞 파일에서 만든 것을 뒤 파일이 쓴다 -->
@@ -101,24 +116,25 @@
 <script src="js/core/textures.js"></script>
 <script src="js/core/materials.js"></script>
 <script src="js/core/geometry.js"></script>
+<script src="js/core/shine.js"></script>
 <script src="js/core/wordmark.js"></script>
 <script src="js/content/defaults.js"></script>
 <script src="js/content/schema.js"></script>
+<script src="js/content/build.js"></script>
 <script src="js/content/textbanner.js"></script>
 <script src="js/content/store.js"></script>
 <script src="js/world/android.js"></script>
-<script src="js/world/screens.js"></script>
+<script src="js/world/hall/layout.js"></script>
 <script src="js/world/lobby/desk.js"></script>
 <script src="js/world/lobby/artwall.js"></script>
 <script src="js/world/lobby/lounge.js"></script>
 <script src="js/world/lobby/entrance.js"></script>
 <script src="js/world/lobby/banners.js"></script>
-<script src="js/world/halls/common.js"></script>
-<script src="js/world/halls/signage.js"></script>
-<script src="js/world/halls/kiosk.js"></script>
-<script src="js/world/halls/software.js"></script>
-<script src="js/world/halls/portfolio.js"></script>
-<script src="js/world/halls/partitions.js"></script>
+<script src="js/world/lobby/postits.js"></script>
+<script src="js/world/hall/dome.js"></script>
+<script src="js/world/hall/solid.js"></script>
+<script src="js/world/hall/exhibits.js"></script>
+<script src="js/world/hall/stage.js"></script>
 <script src="js/engine/renderer.js"></script>
 <script src="js/engine/lights.js"></script>
 <script src="js/engine/reflection.js"></script>
@@ -134,6 +150,9 @@
 <script src="js/ui/modal.js"></script>
 <script src="js/ui/reception.js"></script>
 <script src="js/ui/banner.js"></script>
+<script src="js/ui/prompter.js"></script>
+<script src="js/ui/postit.js"></script>
+<script src="js/ui/callouts.js"></script>
 <script src="js/ui/hud.js"></script>
 <script src="js/app.js"></script>
 <script src="js/pwa.js"></script>

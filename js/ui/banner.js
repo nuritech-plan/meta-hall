@@ -36,7 +36,7 @@ const BannerUI = {
       const box = document.createElement(direct ? 'a' : 'button'), img = document.createElement('img'), li = document.createElement('li');
       if (direct){ box.href = item.link; box.target = '_blank'; box.rel = 'noopener noreferrer'; }
       else { box.type = 'button'; box.className = 'mb-nolink' + (this.hasText(item) ? '' : ' is-zoom'); box.addEventListener('click', () => this.open(item)); }
-      img.src = bannerSrc(item); img.alt = item.title || `베너 ${i+1}`; img.loading = 'lazy';
+      img.src = bannerSrc(item); img.alt = item.title || (item.design ? item.design.text : `베너 ${i+1}`); img.loading = 'lazy';
       box.appendChild(img); li.appendChild(box); list.appendChild(li);
     });
     $('#mbTotal').textContent = items.length;
