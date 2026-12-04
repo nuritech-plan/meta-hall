@@ -33,13 +33,12 @@ function seam(parent, fn, n, radius, mat){
 
 function buildAndroid(){
   const root = new THREE.Group();
-  const shell = phy({ color:'#eef3f8', roughness:.2, metalness:.2, clearcoat:1, clearcoatRoughness:.08 });
-  const face  = phy({ color:'#f3f7fb', roughness:.13, metalness:.14, clearcoat:1, clearcoatRoughness:.05, iridescence:.22, iridescenceIOR:1.35 });
-  const navy  = phy({ color:'#1a4fd6', roughness:.22, metalness:.45, clearcoat:1, clearcoatRoughness:.08 });
-  const gold  = std({ color:'#d3dde8', metalness:1, roughness:.26 });
-  const dark  = std({ color:'#1c2738', metalness:.75, roughness:.34 });
-  const light = glowMat('#35d6e8', 1.35);
-  const visor = phy({ color:'#0a1424', roughness:.06, metalness:.6, clearcoat:1 });
+  const shell = phy({ color:'#e8ddcf', roughness:.2, metalness:.2, clearcoat:1, clearcoatRoughness:.08 });
+  const face  = phy({ color:'#eee4d8', roughness:.13, metalness:.14, clearcoat:1, clearcoatRoughness:.05, iridescence:.22, iridescenceIOR:1.35 });
+  const navy  = phy({ color:'#6446e8', roughness:.22, metalness:.45, clearcoat:1, clearcoatRoughness:.08 });
+  const gold  = std({ color:'#cfae74', metalness:1, roughness:.26 });
+  const dark  = std({ color:'#6446e8', metalness:.75, roughness:.34 });
+  const light = glowMat('#a996ff', 1.4);
   const ring = (parent, y, w, d, t, mat, z=0) => { const m = mesh(parent, new THREE.TorusGeometry(w,t,10,56), mat, 0,y,z); m.rotation.x = PI/2; m.scale.set(1, d/w, 1); return m; };
 
   /* 하반신: 무릎까지 이어지는 네이비 외장과 다리 */
@@ -72,7 +71,7 @@ function buildAndroid(){
     seam(up, t => torsoPoint(lerp(1.128,1.34,t), s*lerp(.5,1.3,t*t), .0014), 28, .0011, gold);
   }
   seam(up, t => torsoPoint(lerp(1.215,1.33,t), 0, .004), 16, .0019, light);
-  const badge = canvas(512,170,x=>{ rrect(x,4,4,504,162,26,lin(x,0,0,0,170,['#ffffff','#cfdbe8','#f2f7fc'])); text(x,'NURI',256,62,66,'#0f348f',{f:F_EN,w:600,sp:12}); text(x,'전시 안내',256,126,36,'#33496b',{w:500}); });
+  const badge = canvas(512,170,x=>{ rrect(x,4,4,504,162,26,lin(x,0,0,0,170,['#f4e3bd','#c29d5f','#e8d2a2'])); text(x,'NURI',256,62,66,'#241d38',{f:F_EN,w:600,sp:12}); text(x,'안내 리셉션',256,126,36,'#4a3d55',{w:500}); });
   const bp = torsoPoint(1.262, .72, .006);
   plane(up, .058,.0193, std({ map:tex(badge), metalness:.45, roughness:.32 }), bp[0],bp[1],bp[2], 0,.55,0).renderOrder = 1;
 
@@ -98,12 +97,6 @@ function buildAndroid(){
     mesh(head, new THREE.CylinderGeometry(.0135,.0135,.009,36), navy, x+s*.003,-.006,-.004).rotation.z = PI/2;
     ball(head, .0032, light, x+s*.008,-.006,-.004, .5,1,1);
   }
-
-  /* 눈 자리를 가로지르는 짙은 바이저와 빛 줄, 머리 위에 뜬 고리 */
-  const band = (y0,y1,A,k,mat) => mesh(head, surf(56, 6, (u,v) => headPoint((u-.5)*2*A, lerp(y0,y1,v), k)), mat);
-  band(-.024,.026, 1.12, 1.018, visor);
-  seam(head, t => headPoint((t-.5)*1.7, .001, 1.03), 48, .0016, light);
-  mesh(head, new THREE.TorusGeometry(.07,.0028,10,64), light, 0,.155,-.004).rotation.x = PI/2;
 
   /* 팔과 손: 두 손을 앞에 모은 응대 자세 */
   const hand = (wrist, dir, s) => {
@@ -158,7 +151,7 @@ function buildAndroid(){
       neck.rotation.x = b*.17 + this.lookY*.06*(1-b);
       neck.rotation.y = this.lookX*.24*(1-b);
       head.rotation.z = -.04 + Math.sin(t*.42)*.014;
-      light.color.set('#35d6e8').multiplyScalar(1.2 + .25*Math.sin(t*1.8) + b*.9);
+      light.color.set('#a996ff').multiplyScalar(1.2 + .25*Math.sin(t*1.8) + b*.9);
     } };
   return A;
 }

@@ -1,4 +1,4 @@
-:root{--ink:#14233b;--soft:#55657d;--ivory:#f4f7fb;--paper:#fff;--line:#d3dde8;--brass:#0f6f86;--violet:#1e5bff;--danger:#b3261e;--ok:#1d6b4f}
+:root{--ink:#171426;--soft:#5b566e;--ivory:#f7f3ec;--paper:#fff;--line:#ded7ca;--brass:#8d6c3c;--violet:#5a3fe0;--danger:#b3261e;--ok:#1d6b4f}
 *{box-sizing:border-box}
 body{margin:0;background:var(--ivory);color:var(--ink);font:15px/1.65 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
 h1{font-size:21px;font-weight:600;margin:0 0 6px}
@@ -46,11 +46,11 @@ section.panel{max-width:1000px;margin:0 auto;padding:6px 20px 80px}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;grid-template-columns:220px 1fr;gap:18px}
 .card.plain{grid-template-columns:1fr}
 .card label:last-child{margin-bottom:0}
-.thumb{aspect-ratio:16/10;background:#e9eff6;border:1px dashed var(--line);border-radius:5px;display:grid;place-items:center;overflow:hidden;font-size:12.5px;color:var(--soft);text-align:center;padding:6px;margin-bottom:8px}
+.thumb{aspect-ratio:16/10;background:#efeae0;border:1px dashed var(--line);border-radius:5px;display:grid;place-items:center;overflow:hidden;font-size:12.5px;color:var(--soft);text-align:center;padding:6px;margin-bottom:8px}
 .thumb img{width:100%;height:100%;object-fit:contain}
 .subtabs{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .subtabs button[aria-selected=true]{background:var(--violet);border-color:var(--violet);color:#fff}
-.ratio{display:inline-block;margin:0 0 10px;padding:7px 12px;border-radius:5px;background:#e3ecff;color:#0f348f;font-weight:600;font-size:13.5px;white-space:pre-wrap}
+.ratio{display:inline-block;margin:0 0 10px;padding:7px 12px;border-radius:5px;background:#ece8ff;color:#2f1d8f;font-weight:600;font-size:13.5px;white-space:pre-wrap}
 .bthumb{display:flex;flex-direction:column;overflow:hidden;background:#eef1f6;border:1px dashed var(--line);border-radius:5px;margin-bottom:8px;font-size:12.5px;color:var(--soft);text-align:center}
 .bthumb.stand{aspect-ratio:1/3;width:140px}
 .bthumb.slide{aspect-ratio:4/3;width:100%}
@@ -61,15 +61,6 @@ section.panel{max-width:1000px;margin:0 auto;padding:6px 20px 80px}
 .file{position:relative;margin:0;font-weight:400}
 .file:focus-within .btn{outline:2px solid var(--violet);outline-offset:2px}
 @media (max-width:640px){.card{grid-template-columns:1fr}.box{margin:0;border:0;border-radius:0;min-height:100vh}}
-
-textarea{min-height:90px;resize:vertical}
-.card.plain textarea[maxlength="4000"]{min-height:260px}
-
-.swatches{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
-.swatches .sw{width:28px;height:28px;padding:0;border-radius:6px;border:1px solid rgba(0,0,0,.25)}
-.swatches .sw[aria-pressed=true]{outline:3px solid var(--violet);outline-offset:1px}
-.swatches input[type=color]{width:34px;height:30px;padding:0;margin:0;border:1px solid var(--line);border-radius:6px;display:inline-block;background:none}
-textarea.code{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:220px;white-space:pre;overflow:auto;margin-bottom:10px}
 /* 글자 베너 입력창: 실제 베너와 같은 가로세로 비율. 글자 크기는 입력창 가로폭의 % (홈페이지와 같은 규칙) */
 .addrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .card.textcard.stand{grid-template-columns:230px 1fr}

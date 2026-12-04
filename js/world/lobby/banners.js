@@ -5,31 +5,12 @@ const STAND = { w:.48, h:1.44, foot:.13, wide:.6, top:1.60 };      // 판(1:3) �
 const SCREEN = { x:1.05, y:1.585, z:-3.975, w:2.2, h:1.65 };         // 벽 디스플레이(4:3)의 중심과 크기
 const SLIDE_SEC = 4, SLIDE_MOVE = .5;                               // 한 장이 머무는 시간, 넘어가는 시간(초)
 
-/* 벽 디스플레이의 재질: 두 장을 옆으로 밀어 넘긴다. asp 는 화면의 가로세로 비 (16/9 면 잘라내지 않음) */
-function slideMaterial(ta, tb, asp){
-  const crop = asp > 16/9 ? new THREE.Vector2(1, (16/9)/asp) : new THREE.Vector2(asp/(16/9), 1);
-  return new THREE.ShaderMaterial({
-    uniforms:{ mapA:{value:ta}, mapB:{value:tb}, mixv:{value:0}, crop:{value:crop} },
-    vertexShader:`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-    fragmentShader:`uniform sampler2D mapA; uniform sampler2D mapB; uniform float mixv; uniform vec2 crop; varying vec2 vUv;
-      void main(){
-        float x = vUv.x + mixv; bool nextImg = x > 1.0;
-        vec2 p = vec2(nextImg ? x - 1.0 : x, vUv.y);
-        p = (p - 0.5) * crop + 0.5;
-        vec4 c = nextImg ? texture2D(mapB, p) : texture2D(mapA, p);
-        float sheen = smoothstep(0.35, 1.0, vUv.y + vUv.x * 0.35 - 0.2) * 0.035;
-        gl_FragColor = vec4(c.rgb + sheen, 1.0);
-        #include <colorspace_fragment>
-      }`
-  });
-}
-
 const Banners = {
   stands:[], display:null,
   /* 베너 그림판. 사진은 가로폭에 맞춰 그린다 (content/store.js 의 drawBanner) */
   face(item, w, h){
     const d = item.design, c = canvas(w,h,x=>{ x.fillStyle = d ? d.bg : '#eef1f6'; x.fillRect(0,0,w,h); }), t = tex(c);
-    if (d) pendingImages.push(textFontReady(d).then(() => { drawTextBanner(c.getContext('2d'), w, h, d); t.needsUpdate = true; }));      // 글자 베너
+    if (d) pendingImages.push(textFontReady(d).then(() => { drawTextBanner(c.getContext('2d'), w, h, d); t.needsUpdate = true; }));
     else useImage(item.image, c, t, drawBanner);
     preloadTextures.push(t);
     return t;
@@ -38,7 +19,7 @@ const Banners = {
 
   buildStands(g){
     const { w, h, foot, top } = STAND, mid = foot + h/2;
-    const silver = std({ color:'#d3dde8', metalness:1, roughness:.25 });
+    const silver = std({ color:'#cfd0d6', metalness:1, roughness:.25 });
     this.stands = liveBanners('standBanners').slice(0,STAND_MAX).map(item => {
       const s = new THREE.Group(); g.add(s);
       const B = new Batch();
@@ -48,7 +29,7 @@ const Banners = {
       B.box(w+.008, h+.008, .01, M.black, 0, mid, -.004);                                        // 판 뒷면
       for (const a of [-1,1]) for (const b of [-1,1]) B.add(new THREE.CylinderGeometry(.007,.007,.008,16), silver, a*(w/2-.022), mid+b*(h/2-.022), .008, PI/2);
       B.flush(s, { cast:true });
-      const m = basic({ map:this.face(item, 480, 1440), color:'#eef4fa' }); m.toneMapped = false;
+      const m = basic({ map:this.face(item, 480, 1440), color:'#f1ede8' }); m.toneMapped = false;
       plane(s, w,h, m, 0,mid,.0022);
       const hit = plane(s, w+.07, top, basic({}), 0, top/2, .016); hit.visible = false;
       hit.userData.act = 'banner'; hit.userData.banner = item; clickables.push(hit);
@@ -88,9 +69,9 @@ const Banners = {
   buildDisplay(g){
     const items = liveBanners('slideBanners'); if (!items.length) return;
     const { x, y, z, w, h } = SCREEN, d = new THREE.Group(); d.position.set(x,y,z); g.add(d);
-    decal(d, w*1.35, h*1.55, additive('#3fb8ff',.18), 0,0,-.05, 0);
+    decal(d, w*1.35, h*1.55, additive('#8a74ff',.2), 0,0,-.05, 0);
     mesh(d, roundedSlab(w+.07, h+.07, .07, .022, .006), M.black).castShadow = true;
-    mesh(d, new THREE.BoxGeometry(w*.6,.008,.01), M.cyan, 0, -h/2-.047, .01);
+    mesh(d, new THREE.BoxGeometry(w*.6,.008,.01), M.cool, 0, -h/2-.047, .01);
     const textures = items.map(item => this.face(item, 1024, 768));
     const mat = slideMaterial(textures[0], textures[1 % textures.length], 16/9);     // 16/9: 잘라내지 않음
     const screen = plane(d, w,h, mat, 0,0,.0365);

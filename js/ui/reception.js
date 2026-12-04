@@ -23,8 +23,8 @@ const Reception = {
     const items = this.items();
     if (!items.length) list.appendChild(this.make('p','empty','아직 등록된 알림이 없습니다.'));
     for (const n of items){
-      const a = this.make('article'), img = n.image ? this.make('img') : null;
-      if (img){ img.src = n.image; img.alt = ''; img.loading = 'lazy'; }
+      const a = this.make('article'), img = (n.image || n.design) ? this.make('img') : null;
+      if (img){ img.src = bannerSrc(n); img.alt = ''; img.loading = 'lazy'; }
       a.append(...[this.date(n), n.title && this.make('h3','',n.title), img, n.body && this.make('p','',n.body), this.go(n)].filter(Boolean));
       list.appendChild(a);
     }
