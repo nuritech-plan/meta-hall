@@ -28,8 +28,10 @@ const Banners = {
   stands:[], display:null,
   /* 베너 그림판. 사진은 가로폭에 맞춰 그린다 (content/store.js 의 drawBanner) */
   face(item, w, h){
-    const c = canvas(w,h,x=>{ x.fillStyle = '#eef1f6'; x.fillRect(0,0,w,h); }), t = tex(c);
-    useImage(item.image, c, t, drawBanner); preloadTextures.push(t);
+    const d = item.design, c = canvas(w,h,x=>{ x.fillStyle = d ? d.bg : '#eef1f6'; x.fillRect(0,0,w,h); }), t = tex(c);
+    if (d) pendingImages.push(textFontReady(d).then(() => { drawTextBanner(c.getContext('2d'), w, h, d); t.needsUpdate = true; }));      // 글자 베너
+    else useImage(item.image, c, t, drawBanner);
+    preloadTextures.push(t);
     return t;
   },
   build(g){ this.buildStands(g); this.buildDisplay(g); },

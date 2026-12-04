@@ -21,7 +21,7 @@ const BannerUI = {
   showImage(item){
     this.begin(); this.view = true; this.viewAt = performance.now();
     const img = $('#mbViewImg'), link = $('#mbViewLink');
-    img.src = item.image; img.alt = item.title || '베너 이미지';
+    img.src = bannerSrc(item); img.alt = item.title || (item.design ? item.design.text : '베너 이미지');
     link.hidden = !item.link; if (item.link){ link.href = item.link; link.textContent = item.linkLabel || '자세히 보기'; }
     $('#mbViewer').classList.add('is-open'); $('#mbViewer .mb-viewer-scroll').scrollTop = 0;
     $('#mbViewClose').focus({ preventScroll:true });
@@ -36,7 +36,7 @@ const BannerUI = {
       const box = document.createElement(direct ? 'a' : 'button'), img = document.createElement('img'), li = document.createElement('li');
       if (direct){ box.href = item.link; box.target = '_blank'; box.rel = 'noopener noreferrer'; }
       else { box.type = 'button'; box.className = 'mb-nolink' + (this.hasText(item) ? '' : ' is-zoom'); box.addEventListener('click', () => this.open(item)); }
-      img.src = item.image; img.alt = item.title || `베너 ${i+1}`; img.loading = 'lazy';
+      img.src = bannerSrc(item); img.alt = item.title || (item.design ? item.design.text : `베너 ${i+1}`); img.loading = 'lazy';
       box.appendChild(img); li.appendChild(box); list.appendChild(li);
     });
     $('#mbTotal').textContent = items.length;

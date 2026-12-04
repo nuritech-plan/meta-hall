@@ -40,7 +40,7 @@ function orderTools(list, i, what){
 }
 /* ── 알림: 글과 베너 ── */
 const today = () => { const now = new Date(), pad = n => String(n).padStart(2,'0'); return `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`; };
-const blank = (image='') => ({ date:today(), title:'', body:'', image, link:'', linkLabel:'', hidden:false });
+const blank = (image='', design=null) => ({ date:today(), title:'', body:'', image, link:'', linkLabel:'', hidden:false, ...(design ? { design } : {}) });
 function postFields(n){
   const hide = el('input', { type:'checkbox', checked:n.hidden, onchange:() => { n.hidden = hide.checked; touched(); } });
   return [field('날짜', n, 'date', { type:'date' }), field('제목', n, 'title', { max:100 }), field('내용', n, 'body', { area:true, max:3000 }),
@@ -82,6 +82,33 @@ function bannerPhoto(item, kind, ratio){
   } });
   return el('div', {}, frame, note, el('div', { class:'cardtools' }, el('label', { class:'file' }, input, el('span', { class:'btn' }, '사진 바꾸기'))));
 }
+/* 글자 베너: 실제 베너의 가로세로 비율의 입력창에, 홈페이지에 보일 글자 크기 그대로 쓴다 */
+const measureCtx = document.createElement('canvas').getContext('2d');
+function bannerText(item, kind){
+  const d = item.design, [W,H] = TEXT_SHAPE[d.shape || kind], box = el('div', { class:'btext ' + kind });
+  const area = el('textarea', { maxLength:400, 'aria-label':'베너에 보일 글', placeholder:'여기에 베너에 보일 글을 쓰세요. 줄을 바꾸면 홈페이지에서도 그 자리에서 줄이 바뀝니다.', spellcheck:'false' }), warn = el('p', { class:'hint', role:'status' });
+  area.value = d.text; box.append(area);
+  const apply = () => {
+    box.style.setProperty('--sz', d.size); box.style.background = d.bg;
+    Object.assign(area.style, { fontFamily:TEXT_FONTS[d.font].css, textAlign:d.align, color:d.color });
+    const L = layoutBannerText(measureCtx, W, H, d.text.trim() ? d : { ...d, text:' ' });
+    warn.textContent = L.over ? '글이 베너 아래로 넘쳐 잘립니다. 글자 크기를 줄이거나 글을 줄여 주세요.' : '';
+  };
+  area.addEventListener('input', () => { d.text = area.value; apply(); touched(); });
+  const size = el('input', { type:'range', min:TEXT_SIZE.min, max:TEXT_SIZE.max, step:1, value:d.size, 'aria-label':'글자 크기' }), sizeNo = el('b', {}, String(d.size));
+  size.addEventListener('input', () => { d.size = +size.value; sizeNo.textContent = size.value; apply(); touched(); });
+  const color = (key, label) => { const c = el('input', { type:'color', value:d[key], 'aria-label':label }); c.addEventListener('input', () => { d[key] = c.value; apply(); touched(); }); return el('label', { class:'inline' }, label, c); };
+  const fonts = Object.entries(TEXT_FONTS);
+  const fontSel = fonts.length > 1 && el('select', { 'aria-label':'글꼴', onchange:() => { d.font = fontSel.value; apply(); touched(); } }, fonts.map(([k,v]) => el('option', { value:k, selected:k === d.font }, v.name)));
+  const aligns = Object.entries(TEXT_ALIGN).map(([k,v]) => el('button', { type:'button', class:'seg' + (k === d.align ? ' on' : ''), 'aria-pressed':String(k === d.align), onclick:() => {
+    d.align = k; aligns.forEach((b,i) => { const on = Object.keys(TEXT_ALIGN)[i] === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); apply(); touched(); } }, v));
+  apply();
+  return el('div', {}, box, warn,
+    el('label', {}, el('span', {}, '글자 크기 ', sizeNo), size),
+    fontSel && el('label', {}, '글꼴', fontSel),
+    el('div', { class:'segs', role:'group', 'aria-label':'글자 정렬' }, aligns),
+    el('div', { class:'colors' }, color('color','글자 색'), color('bg','배경색 (베너 색)')));
+}
 function bannerView(kind){
   const o = BANNER_KINDS[kind], list = Editor.draft[o.key], full = list.length >= o.max;
   const input = el('input', { type:'file', multiple:true, disabled:full, accept:'image/jpeg,image/png,image/webp,image/gif', onchange:async () => {
@@ -93,8 +120,9 @@ function bannerView(kind){
     el('p', { class:'ratio' }, o.size),
     el('p', { class:'hint' }, `${o.where} ${o.none}`),
     el('p', { class:'hint' }, '누르면: 제목이나 내용이 있으면 알림 창에 그 베너의 내용이 열립니다(연결 주소가 있으면 버튼으로 보입니다). 제목과 내용 없이 연결 주소만 있으면 바로 그 주소가 열립니다. 둘 다 없으면 이미지만 크게 보입니다.'),
-    el('p', {}, el('label', { class:'file' }, input, el('span', { class:'btn' + (full ? ' off' : '') }, full ? `${o.max}개를 모두 등록했습니다` : '베너 사진 올려서 추가'))),
-    el('div', { class:'cards' }, list.map((b,i) => el('div', { class:'card' }, el('div', {}, bannerPhoto(b, kind, o.ratio), orderTools(list, i, '베너')), el('div', {}, postFields(b))))),
+    el('p', { class:'addrow' }, el('label', { class:'file' }, input, el('span', { class:'btn' + (full ? ' off' : '') }, full ? `${o.max}개를 모두 등록했습니다` : '베너 사진 올려서 추가')),
+      !full && el('button', { type:'button', class:'dark', onclick:() => { list.push(blank('', textDefault(kind))); touched(); render(); } }, '글자 베너 추가')),
+    el('div', { class:'cards' }, list.map((b,i) => el('div', { class:'card' + (b.design ? ' textcard ' + kind : '') }, el('div', {}, b.design ? bannerText(b, kind) : bannerPhoto(b, kind, o.ratio), orderTools(list, i, '베너')), el('div', {}, postFields(b))))),
     !list.length && el('p', { class:'hint' }, `아직 등록한 ${o.name}가 없습니다.`)].filter(Boolean);
 }
 
@@ -226,6 +254,10 @@ async function save(){
   for (const [list, name] of [[Editor.draft.standBanners,'세로 베너'],[Editor.draft.slideBanners,'슬라이드 베너'],[Editor.draft.news,'알림 글']]){
     const bad = list.findIndex(n => n.link.trim() && !safeLink(n.link));
     if (bad >= 0) return say(Editor.status, `${name} ${bad+1}번째의 연결 주소는 https:// 로 시작해야 합니다.`, 'error');
+  }
+  for (const [list, name] of [[Editor.draft.standBanners,'세로 베너'],[Editor.draft.slideBanners,'슬라이드 베너']]){
+    const empty = list.findIndex(n => n.design && !n.design.text.trim());
+    if (empty >= 0) return say(Editor.status, `${name} ${empty+1}번째 글자 베너에 글을 써 주세요. (글이 없으면 저장되지 않습니다.)`, 'error');
   }
   const emptyTitle = Editor.draft.exhibits.findIndex(x => !x.title.trim());
   if (emptyTitle >= 0) return say(Editor.status, `${emptyTitle+1}번째 발표물의 제목을 입력해 주세요.`, 'error');

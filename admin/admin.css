@@ -70,3 +70,23 @@ textarea{min-height:90px;resize:vertical}
 .swatches .sw[aria-pressed=true]{outline:3px solid var(--violet);outline-offset:1px}
 .swatches input[type=color]{width:34px;height:30px;padding:0;margin:0;border:1px solid var(--line);border-radius:6px;display:inline-block;background:none}
 textarea.code{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:220px;white-space:pre;overflow:auto;margin-bottom:10px}
+/* 글자 베너 입력창: 실제 베너와 같은 가로세로 비율. 글자 크기는 입력창 가로폭의 % (홈페이지와 같은 규칙) */
+.addrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card.textcard.stand{grid-template-columns:230px 1fr}
+.card.textcard.slide{grid-template-columns:minmax(260px,440px) 1fr}
+.btext{container-type:inline-size;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:3px;margin-bottom:8px}
+.btext.stand{aspect-ratio:1/3;width:200px}
+.btext.slide{aspect-ratio:4/3;width:100%}
+.btext textarea{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;border:0;border-radius:0;resize:none;background:transparent;overflow:hidden;
+  box-sizing:border-box;padding:7cqw;font-size:calc(var(--sz) * 1cqw);line-height:1.35;font-weight:500;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.btext textarea::placeholder{color:inherit;opacity:.45;font-size:max(12px,3.6cqw);line-height:1.4}
+.btext textarea:focus-visible{outline-offset:-3px}
+.segs{display:flex;gap:0;margin:0 0 12px}
+.segs .seg{flex:1;border-radius:0;margin-left:-1px}
+.segs .seg:first-child{border-radius:5px 0 0 5px;margin-left:0}.segs .seg:last-child{border-radius:0 5px 5px 0}
+.segs .seg.on{background:var(--violet);border-color:var(--violet);color:#fff}
+.colors{display:flex;flex-wrap:wrap;gap:14px}
+label.inline{display:flex;align-items:center;gap:8px;margin:0}
+label.inline input[type=color]{width:44px;height:30px;padding:2px;margin:0;display:inline-block}
+input[type=range]{padding:0;border:0;accent-color:var(--violet)}
+@media (max-width:640px){.card.textcard.stand,.card.textcard.slide{grid-template-columns:1fr}}
