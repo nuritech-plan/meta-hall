@@ -2,6 +2,8 @@
 /* 로비 양쪽 벽의 포스트잇. 방문객이 전시물을 고르고 긍정적인 반응(REACTIONS)을 골라 붙인다.
    - 색은 전시물마다 정한 색(CONTENT.exhibits[].color)
    - 한 벽을 큰 그림판 하나로 그린다. 적을 때는 벽 가운데부터, 많아지면 바깥으로 번져 벽 전체를 채운다
+   - 왼쪽 벽을 먼저 채우고, 더 자리가 없을 때부터 오른쪽 벽에 붙는다 (시간 순서)
+   - 벽의 포스트잇을 누르면 같은 전시물의 포스트잇을 모아 본다 (ui/postview.js)
    - 저장: 이 기기(localStorage)에는 늘 저장하고, 관리 페이지에 공용 저장소 주소(구글 시트)를 넣었으면 모두가 같은 벽을 본다 */
 const WALL = { zMin:-3.45, zMax:9.05, yMid:2.0, hgt:3.2, x:[-7.338, 6.925], cols:23, rows:5, pz:.53, py:.62, size:.47, px:240 };
 const PER_WALL = WALL.cols*WALL.rows, NOTE_MAX = 2*PER_WALL;
@@ -12,7 +14,7 @@ const stored = {
 };
 const PostIts = {
   OWN:'metahall.postit.own', VISITOR:'metahall.visitor',
-  own:[], remote:[], walls:[], look:null, last:0, slots:null,
+  own:[], remote:[], walls:[], look:null, home:null, hits:[[],[]], last:0, slots:null,
   get url(){ return CONTENT.postit.endpoint; },
   get ready(){ return CONTENT.exhibits.length > 0; },
   /* 벽 가운데에서 가까운 칸부터의 순서 (세로는 가로보다 멀게 쳐서, 가운데 줄부터 옆으로 먼저 퍼진다) */
@@ -29,7 +31,9 @@ const PostIts = {
     this.walls = [0,1].map(i => {
       const c = canvas(w,h), t = tex(c), m = basic({ map:t, color:'#ececec', transparent:true, depthWrite:false }); m.toneMapped = false;
       const p = plane(g, WALL.zMax - WALL.zMin, WALL.hgt, m, WALL.x[i], WALL.yMid, zMid, 0, i ? -PI/2 : PI/2);     // 왼쪽 벽(0)은 +x 쪽, 오른쪽 벽(1)은 -x 쪽을 본다
-      p.renderOrder = 3; preloadTextures.push(t); return { c, t, p };
+      p.renderOrder = 3; preloadTextures.push(t);
+      p.userData.act = 'postit'; p.userData.accept = h => !!(h.note = this.noteAt(i, h.uv)); clickables.push(p);       // 포스트잇이 있는 곳만 눌린다
+      return { c, t, p };
     });
     this.own = stored.get(this.OWN, []).filter(n => this.valid(n));
     this.p = [];
@@ -48,19 +52,27 @@ const PostIts = {
     return [...byId.values()].sort((a,b) => a.t - b.t || (a.n < b.n ? -1 : 1)).slice(-NOTE_MAX);
   },
   refresh(){
-    const list = this.all(), per = [[],[]];
-    list.forEach((n,k) => per[k % 2].push(n));
+    const list = this.all(), per = [list.slice(0, PER_WALL), list.slice(PER_WALL)];          // 오래된 것부터 왼쪽 벽을 채우고, 넘치면 오른쪽 벽
+    this.hits = [[],[]];
     const color = Object.fromEntries(CONTENT.exhibits.map(e => [e.id, e.color]));
     this.walls.forEach((wall, i) => {
       const x = wall.c.getContext('2d'), W = wall.c.width, H = wall.c.height, S = WALL.size*WALL.px;
       x.clearRect(0,0,W,H);
       per[i].forEach((n,k) => {
         const s = this.slots[k], u = hash01(n.n);
-        this.draw(x, W/2 + s.dx*WALL.px + (u-.5)*10, H/2 - s.dy*WALL.px + (hash01(n.n + 'y')-.5)*10, S, color[n.ex], REACTIONS[n.r], (u-.5)*.14);
+        const cx = W/2 + s.dx*WALL.px + (u-.5)*10, cy = H/2 - s.dy*WALL.px + (hash01(n.n + 'y')-.5)*10;
+        this.draw(x, cx, cy, S, color[n.ex], REACTIONS[n.r], (u-.5)*.14); this.hits[i].push({ cx, cy, n });
       });
       wall.t.needsUpdate = true;
     });
     return list;
+  },
+  /* 벽 i 의 그림판 위 좌표(uv)에 붙은 포스트잇. 겹쳤으면 위에 그려진 것 */
+  noteAt(i, uv){
+    const wall = this.walls[i]; if (!wall || !uv) return null;
+    const x = uv.x*wall.c.width, y = (1 - uv.y)*wall.c.height, half = WALL.size*WALL.px/2;
+    for (let k = this.hits[i].length - 1; k >= 0; k--){ const h = this.hits[i][k]; if (Math.abs(x - h.cx) <= half && Math.abs(y - h.cy) <= half) return h.n; }
+    return null;
   },
   /* 한 장: 색종이, 위쪽의 풀 자국, 접힌 모서리, 이모티콘과 느낌 글 */
   draw(x, px, py, s, color, re, rot){
@@ -87,9 +99,9 @@ const PostIts = {
     this.last = now;
     const note = { n:randomId(), t:now, ex:exId, r, sent:!this.url };
     this.own.push(note); stored.set(this.OWN, this.own);
-    const list = this.refresh(), side = list.findIndex(n => n.n === note.n) % 2;
+    const list = this.refresh(), at = list.findIndex(n => n.n === note.n);
     this.send(note);
-    return { ok:true, side:side < 0 ? 0 : side };
+    return { ok:true, side:at >= PER_WALL ? 1 : 0 };
   },
   async call(url, init){
     const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 8000);
@@ -113,17 +125,39 @@ const PostIts = {
     } catch (err){ console.info('포스트잇 저장소에 연결하지 못했습니다.', err.message); }
     this.own.filter(n => !n.sent).forEach(n => this.send(n));
   },
-  /* 붙인 벽 쪽으로 시선을 돌려 보여 준다 */
-  peek(side){
-    if (Tour.at !== 0 || Tour.trip || Meet.on || STATE.intro < 4.9) return;
+  /* 다음에 붙일 포스트잇이 가는 벽 (0 왼쪽, 1 오른쪽): 왼쪽이 다 차야 오른쪽 */
+  nextSide(){ return this.all().length >= PER_WALL ? 1 : 0; },
+  /* 벽이 보이는 곳(로비에 서 있을 때)인지 */
+  canLook(){ return Tour.at === 0 && !Tour.trip && !Meet.on && STATE.intro >= 4.9; },
+  /* 벽의 가운데가 화면의 (fx, fy) 픽셀에 오도록 하는 시선 */
+  aim(side, fx, fy){
+    const wz = (WALL.zMin + WALL.zMax)/2, dx = WALL.x[side], dz = wz - lobbyZ(), dist = Math.hypot(dx, dz);
+    const tv = Math.tan(camera.fov*DEG/2), th = tv*camera.aspect;
+    const nx = (fx - (innerWidth/2 - shift))/(innerWidth/2), ny = 1 - 2*fy/innerHeight;            // 화면 가운데에서 얼마나 떨어졌나 (-1~1)
+    return { yaw:Math.atan2(-dx, -dz) + Math.atan(nx*th), pitch:clamp(Math.atan2(WALL.yMid - EYE, dist) - Math.atan(ny*tv), -.42, .46) };
+  },
+  turnTo(k){
     Look.yaw = Math.atan2(Math.sin(Look.yaw), Math.cos(Look.yaw)); Look.recenter = false; Look.stop();
-    this.look = { yaw:side ? -1.5 : 1.5, pitch:.12 };
+    this.look = k;
+  },
+  /* 포스트잇 창이 열리면: 창에 가리지 않는 쪽 (fx, fy) 에 그 벽의 가운데가 오게 시선을 돌린다. 닫으면 원래대로(restore) */
+  frame(side, fx, fy){
+    if (!this.canLook()) return false;
+    if (!this.home) this.home = { yaw:Math.atan2(Math.sin(Look.yaw), Math.cos(Look.yaw)), pitch:Look.pitch };
+    this.turnTo(this.aim(side, fx, fy)); return true;
+  },
+  restore(){ if (!this.home) return; const h = this.home; this.home = null; this.turnTo(h); },
+  /* 붙인 벽을 정면으로 보여 준다 */
+  peek(side){
+    if (!this.canLook()) return;
+    this.home = null; this.turnTo(this.aim(side, innerWidth/2 - shift, innerHeight/2));
   },
   tick(dt){
     const k = this.look; if (!k) return;
     if (Input.drag || Tour.trip){ this.look = null; return; }
     const f = Math.min(dt*3, 1);
     Look.yaw += (k.yaw - Look.yaw)*f; Look.pitch += (k.pitch - Look.pitch)*f; Look.stop();
-    if (Math.abs(k.yaw - Look.yaw) < .01) this.look = null;
+    needsDraw = true;                                  // 포스트잇 창이 열려 있어도 돌아가는 화면은 계속 그린다
+    if (Math.abs(k.yaw - Look.yaw) < .01 && Math.abs(k.pitch - Look.pitch) < .01) this.look = null;
   }
 };

@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="css/banner.css">
 <link rel="stylesheet" href="css/prompter.css">
 <link rel="stylesheet" href="css/postit.css">
+<link rel="stylesheet" href="css/postview.css">
 <link rel="stylesheet" href="css/callouts.css">
 <link rel="stylesheet" href="css/responsive.css">
 <link rel="stylesheet" href="css/performance.css">
@@ -53,6 +54,12 @@
   <p class="ps">2. 느낌을 고르세요</p><div id="pre" class="feel"></div>
   <p id="pmsg" role="status"></p>
   <div class="pact"><button id="pgo" type="button" disabled>벽에 붙이기</button><button id="pno" type="button">닫기</button></div>
+</div></div>
+<!-- 벽의 포스트잇을 누르면: 전시물과 같은 전시물의 포스트잇 모아보기 (ui/postview.js) -->
+<div id="pview" hidden><div class="vbox" role="dialog" aria-modal="true" aria-labelledby="pvn">
+  <aside class="vex"><canvas id="pvc" width="300" height="350" hidden></canvas><div class="vname"><i id="pvdot"></i><b id="pvn"></b></div><p id="pvt"></p><p id="pvcount"></p>
+    <button id="pvadd" type="button">이 전시물에 붙이기</button><button id="pvx" type="button">닫기</button></aside>
+  <ol id="pvgrid" data-scroll tabindex="0" aria-label="같은 전시물에 붙은 포스트잇"></ol>
 </div></div>
 <div id="hint">스크롤하면 전시장으로 이동합니다</div>
 <div id="bubble" role="status"></div>
@@ -152,6 +159,7 @@
 <script src="js/ui/banner.js"></script>
 <script src="js/ui/prompter.js"></script>
 <script src="js/ui/postit.js"></script>
+<script src="js/ui/postview.js"></script>
 <script src="js/ui/callouts.js"></script>
 <script src="js/ui/hud.js"></script>
 <script src="js/app.js"></script>

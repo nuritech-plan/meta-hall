@@ -76,18 +76,19 @@ function step(dt){
   Prompter.update(dt);
   Callouts.update();
 
-  if (Modal.isOpen && !needsDraw) return;          // 크게 보기 창이 덮고 있으면 다시 그리지 않는다
+  if (Modal.isOpen && !needsDraw && !PostitUI.docked) return;          // 크게 보기 창이 덮고 있으면 다시 그리지 않는다 (벽을 보이는 포스트잇 창은 예외)
   needsDraw = false;
   if (P.zf < .6 && !NAV.active.trip && Perf.shadowDue(android.bowing)) renderer.shadowMap.needsUpdate = true;     // 걷는 동안은 그대로 둔다
   /* 반사: 로비에서는 바닥, 전시장에 올라서면 단상 */
   const mirror = !reflectOn ? null : P.zf < .5 ? false : P.zf > .9 ? true : null;
   if (mirror === null) floorFx.visible = hallFx.visible = false; else renderMirror(mirror);
+  PostitView.shoot();                              // 포스트잇 모아보기의 전시물 그림: 본 화면을 그리기 직전에 한쪽 귀퉁이에 그려 복사한다
   renderer.render(scene, camera);
 }
 
 /* 3D 를 열 수 없을 때의 글 화면 */
 function fail(msg){
-  ['#loader','#gl','#track','#menu','#tools','#hint','#card','#bubble','#topbar','#modal','#news','#prompter','#postit','#callouts','#mbHero','#mbBg','#mbModal','#mbViewer'].forEach(s => { const el = $(s); if (el) el.remove(); });
+  ['#loader','#gl','#track','#menu','#tools','#hint','#card','#bubble','#topbar','#modal','#news','#prompter','#postit','#pview','#callouts','#mbHero','#mbBg','#mbModal','#mbViewer'].forEach(s => { const el = $(s); if (el) el.remove(); });
   const C = CONTENT || DEFAULT_CONTENT;
   const d = document.createElement('div'); d.id = 'fallback';
   const add = (tag, text) => { const el = document.createElement(tag); el.textContent = text; d.appendChild(el); };
