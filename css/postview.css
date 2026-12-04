@@ -12,19 +12,19 @@
 #pview .vex button{font:inherit;font-size:13.5px;padding:9px;border-radius:7px;border:1px solid rgba(160,210,255,.4);background:transparent;color:#e6f2ff;cursor:pointer}
 #pview .vex #pvadd{background:#1e5bff;border-color:#1e5bff;color:#fff;font-weight:600;margin-top:auto}
 #pview button:focus-visible,#pvgrid:focus-visible{outline:2px solid #8fe4ff;outline-offset:2px}
-#pvgrid{list-style:none;margin:0;padding:10px 8px 10px 4px;display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:16px 14px;align-content:start;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0}
+#pvgrid{list-style:none;margin:0;padding:14px 14px 14px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:14px 12px;align-content:start;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0}
 #pvgrid li{position:relative;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--c);color:rgba(40,30,15,.9);border-radius:2px;box-shadow:0 3px 9px rgba(0,0,0,.5);transform:rotate(var(--r,0deg))}
-#pvgrid li::after{content:"";position:absolute;right:0;bottom:0;border-style:solid;border-width:0 0 16px 16px;border-color:transparent transparent rgba(0,0,0,.17) transparent}
-#pvgrid b{font-size:34px;line-height:1;font-weight:400;margin-top:-6px}
-#pvgrid span{font-size:12px;font-weight:600;letter-spacing:-.03em}
-#pvgrid time{position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;opacity:.6}
-#pvgrid li.me{outline:3px solid #fff;outline-offset:4px}
+#pvgrid li::after{content:"";position:absolute;right:0;bottom:0;border-style:solid;border-width:0 0 12px 12px;border-color:transparent transparent rgba(0,0,0,.17) transparent}
+#pvgrid b{font-size:27px;line-height:1;font-weight:400;margin-top:-6px}
+#pvgrid span{font-size:10.5px;font-weight:600;letter-spacing:-.03em}
+#pvgrid time{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:9px;opacity:.6}
+#pvgrid li.me{outline:3px solid #fff;outline-offset:2px}
 @media (max-width:640px){
   #pview{padding:10px}
   #pview .vbox{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:10px;padding:12px;height:min(100%,640px)}
   #pview .vex{display:grid;grid-template-columns:96px 1fr;column-gap:12px;align-items:start}
   #pview canvas{grid-row:1/6;width:96px}
   #pview .vex #pvadd{margin-top:4px}
-  #pvgrid{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}
+  #pvgrid{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));padding:12px}
 }
 @media (max-height:460px) and (min-width:641px){#pview .vbox{grid-template-columns:min(170px,26vw) 1fr}#pview .vex #pvadd{margin-top:4px}}

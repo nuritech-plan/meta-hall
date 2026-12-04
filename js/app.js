@@ -76,7 +76,7 @@ function step(dt){
   Prompter.update(dt);
   Callouts.update();
 
-  if (Modal.isOpen && !needsDraw && !PostitUI.docked) return;          // 크게 보기 창이 덮고 있으면 다시 그리지 않는다 (벽을 보이는 포스트잇 창은 예외)
+  if (Modal.isOpen && !needsDraw) return;          // 크게 보기 창이 덮고 있으면 다시 그리지 않는다
   needsDraw = false;
   if (P.zf < .6 && !NAV.active.trip && Perf.shadowDue(android.bowing)) renderer.shadowMap.needsUpdate = true;     // 걷는 동안은 그대로 둔다
   /* 반사: 로비에서는 바닥, 전시장에 올라서면 단상 */
@@ -139,7 +139,7 @@ async function boot(){
     zones.push([lobby, shell, near],[hall]);     // 로비 쪽은 전시장에 들어서면 그리지 않는다
     await within(Promise.all(pendingImages), 6000);
     await progress(95,'조명을 켜고 있습니다');
-    setupReflection(); Modal.bind(); Reception.bind(); BannerUI.bind(); Prompter.bind(); Callouts.bind(); PostitUI.bind(); HUD.tabs(); bindInput(); resize();
+    setupReflection(); Modal.bind(); Reception.bind(); BannerUI.bind(); Prompter.bind(); Callouts.bind(); PostitUI.bind(); PostitView.bind(); HUD.tabs(); bindInput(); resize();
     renderer.compile(scene, camera); warmUp();
     await progress(100);
     requestAnimationFrame(t => { prevT = t; STATE.started = true; frame(t); $('#loader').classList.add('done'); setTimeout(()=>$('#loader').remove(), 900); });

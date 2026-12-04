@@ -25,6 +25,10 @@ const PostitView = {
     $('#pvadd').onclick = () => { this.close(); PostitUI.open(i); };
     Tour.charge = 0; Input.drag = null; needsDraw = true;
   },
+  bind(){
+    $('#pvx').addEventListener('click', () => this.close());
+    $('#pview').addEventListener('click', e => { if (e.target === $('#pview')) this.close(); });
+  },
   close(){ $('#pview').hidden = true; this.want = -1; if (this.last && this.last.focus) this.last.focus({ preventScroll:true }); },
   /* 전시물 그림: 이미 그려 둔 것이 있으면 바로, 없으면 다음 화면 그리기 때 한 번 그린다 */
   thumb(i){
