@@ -50,12 +50,12 @@ const PostitView = {
     const o = Stage.items[i], c = $('#pvc');
     if (!o || !c) return;
     try {
-      const w = Math.round(Math.min(300, innerWidth)), h = Math.round(Math.min(350, innerHeight)), pr = renderer.getPixelRatio();
+      const w = Math.round(Math.min(360, innerWidth)), h = Math.round(Math.min(420, innerHeight)), pr = renderer.getPixelRatio();
       const sub = this.sub || (this.sub = this.scene());
       const m = o.item.clone(true); m.position.set(0,0,0); m.scale.setScalar(1); m.rotation.set(0,0,0); sub.add(m); m.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(m), mid = box.getCenter(new THREE.Vector3()), r = Math.max(box.getSize(new THREE.Vector3()).length()/2, .3);
       const cam = new THREE.PerspectiveCamera(32, w/h, .05, 60), half = Math.min(32/2*DEG, Math.atan(Math.tan(16*DEG)*w/h));
-      const d = r/Math.sin(half)*1.06, dir = new THREE.Vector3(.3,.2,.93).normalize();
+      const d = r/Math.sin(half)*.64, dir = new THREE.Vector3(.3,.2,.93).normalize();
       cam.position.copy(mid).addScaledVector(dir, d); cam.lookAt(mid); cam.updateMatrixWorld(true);
       const vp = renderer.getViewport(new THREE.Vector4()), sc = renderer.getScissor(new THREE.Vector4()), st = renderer.getScissorTest();
       renderer.setViewport(0,0,w,h); renderer.setScissor(0,0,w,h); renderer.setScissorTest(true);

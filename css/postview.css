@@ -1,10 +1,10 @@
 /* 벽의 포스트잇 모아보기 (ui/postview.js): 왼쪽에 전시물, 오른쪽에 같은 전시물의 포스트잇 격자 */
 #pview{position:fixed;inset:0;z-index:31;display:grid;place-items:center;background:rgba(2,6,14,.7);padding:16px}
 #pview[hidden]{display:none}
-#pview .vbox{display:grid;grid-template-columns:min(230px,30vw) 1fr;gap:18px;width:min(860px,100%);height:min(620px,100%);background:rgba(10,22,44,.97);color:#e6f2ff;border:1px solid rgba(120,200,255,.35);border-radius:10px;padding:16px;overflow:hidden}
+#pview .vbox{display:grid;grid-template-columns:min(300px,36vw) 1fr;gap:18px;width:min(860px,100%);height:min(620px,100%);background:rgba(10,22,44,.97);color:#e6f2ff;border:1px solid rgba(120,200,255,.35);border-radius:10px;padding:16px;overflow:hidden}
 #pview .vex{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto}
 #pview canvas[hidden]{display:none}
-#pview canvas{display:block;width:100%;height:auto;aspect-ratio:300/350;border-radius:8px;background:#050b18;border:1px solid rgba(120,200,255,.25)}
+#pview canvas{display:block;width:100%;height:auto;aspect-ratio:360/420;border-radius:8px;background:#050b18;border:1px solid rgba(120,200,255,.25)}
 #pview .vname{display:flex;align-items:center;gap:8px;font-size:17px}
 #pview .vname i{flex:none;width:16px;height:16px;border-radius:4px;background:var(--c);box-shadow:0 0 0 1px rgba(0,0,0,.3) inset}
 #pview .vex p{margin:0;font-size:13px;line-height:1.45;color:#a9c4e6}
@@ -22,9 +22,9 @@
 @media (max-width:640px){
   #pview{padding:10px}
   #pview .vbox{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:10px;padding:12px;height:min(100%,640px)}
-  #pview .vex{display:grid;grid-template-columns:96px 1fr;column-gap:12px;align-items:start}
-  #pview canvas{grid-row:1/6;width:96px}
+  #pview .vex{display:grid;grid-template-columns:132px 1fr;column-gap:12px;align-items:start}
+  #pview canvas{grid-row:1/6;width:132px}
   #pview .vex #pvadd{margin-top:4px}
   #pvgrid{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));padding:12px}
 }
-@media (max-height:460px) and (min-width:641px){#pview .vbox{grid-template-columns:min(170px,26vw) 1fr}#pview .vex #pvadd{margin-top:4px}}
+@media (max-height:460px) and (min-width:641px){#pview .vbox{grid-template-columns:min(210px,32vw) 1fr}#pview .vex #pvadd{margin-top:4px}}
