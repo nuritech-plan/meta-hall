@@ -183,6 +183,58 @@
       ],
       "src": "",
       "finish": ""
+    },
+    {
+      "id": "oiusku0",
+      "model": "relief",
+      "name": "아인슈타인",
+      "title": "아인슈타인",
+      "presenter": "",
+      "text": "배경이 없는 png 이미지를 등록하면 이렇게 변경되어 보여집니다.",
+      "color": "#7de8c6",
+      "image": "uploads/20261204010037-9bf84137.png",
+      "callouts": [
+        {
+          "title": "",
+          "text": ""
+        },
+        {
+          "title": "",
+          "text": ""
+        },
+        {
+          "title": "",
+          "text": ""
+        }
+      ],
+      "src": "",
+      "finish": "glass"
+    },
+    {
+      "id": "h3zgew1",
+      "model": "lettering",
+      "name": "오일러 공식",
+      "title": "오일러 공식",
+      "presenter": "",
+      "text": "이 발표물은 오일러공식을 텍스트로 넣은것입니다.",
+      "color": "#ffc4e1",
+      "image": "",
+      "callouts": [
+        {
+          "title": "",
+          "text": ""
+        },
+        {
+          "title": "",
+          "text": ""
+        },
+        {
+          "title": "",
+          "text": ""
+        }
+      ],
+      "src": "𝒆𝒊𝒙\n=cos𝒙\n+𝒊\nsin𝒙",
+      "finish": "gold"
     }
   ],
   "postit": {
