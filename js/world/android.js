@@ -99,11 +99,10 @@ function buildAndroid(){
     ball(head, .0032, light, x+s*.008,-.006,-.004, .5,1,1);
   }
 
-  /* 눈 자리를 가로지르는 짙은 바이저와 빛 줄, 머리 위에 뜬 고리 */
+  /* 눈 자리를 가로지르는 짙은 바이저와 빛 줄 */
   const band = (y0,y1,A,k,mat) => mesh(head, surf(56, 6, (u,v) => headPoint((u-.5)*2*A, lerp(y0,y1,v), k)), mat);
   band(-.024,.026, 1.12, 1.018, visor);
   seam(head, t => headPoint((t-.5)*1.7, .001, 1.03), 48, .0016, light);
-  mesh(head, new THREE.TorusGeometry(.07,.0028,10,64), light, 0,.155,-.004).rotation.x = PI/2;
 
   /* 팔과 손: 두 손을 앞에 모은 응대 자세 */
   const hand = (wrist, dir, s) => {
