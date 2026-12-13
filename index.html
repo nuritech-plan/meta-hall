@@ -2,361 +2,167 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<meta name="robots" content="noindex,nofollow">
-<title>주식회사 누리텍</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<script>try{var q=new URLSearchParams(location.search).get("theme"),t=q||localStorage.getItem("nt-theme");if(t==="black"||t==="blue"){document.documentElement.setAttribute("data-theme",t);if(q)localStorage.setItem("nt-theme",t)}}catch(e){}</script>
-<link rel="stylesheet" href="assets/css/style.css?v=7">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 보안: 아래에 적은 곳의 파일만 불러온다. 외부 라이브러리·글꼴의 주소를 바꾸면 여기도 함께 바꾼다 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="Meta Hall — 세계 각국의 연구 성과를 만나는 가상 3D 전시">
+<title>Meta Hall · 세계 학술 연구 발표전</title>
+<!-- 웹앱: 홈 화면에 설치할 때 쓰는 정보와 아이콘 -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#02050c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meta Hall">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@300;500&display=swap" crossorigin="anonymous">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/hud.css">
+<link rel="stylesheet" href="css/overlay.css">
+<link rel="stylesheet" href="css/news.css">
+<link rel="stylesheet" href="css/main-banner.css">
+<link rel="stylesheet" href="css/banner.css">
+<link rel="stylesheet" href="css/prompter.css">
+<link rel="stylesheet" href="css/postit.css">
+<link rel="stylesheet" href="css/postview.css">
+<link rel="stylesheet" href="css/callouts.css">
+<link rel="stylesheet" href="css/responsive.css">
+<link rel="stylesheet" href="css/performance.css">
 </head>
 <body>
-<div id="nt-wrap" class="is-main">
-<a class="nt-skip" href="#nt-main">본문 바로가기</a>
+<canvas id="gl" aria-label="3D 가상 연구 발표 전시장"></canvas>
+<div id="track" aria-hidden="true"></div>
 
-<header class="nt-header">
-    <div class="nt-header-in">
-        <a class="nt-logo" href="index.html">
-            <b>NURI</b>tech        </a>
-        <nav class="nt-gnb" aria-label="주요 메뉴">
-            <ul style="--cols:7">
-                            <li class="">
-                    <a class="d1" href="company.html">누리텍</a>
-                                        <ul class="d2">
-                                                <li><a href="overview.html">회사개요</a></li>
-                                                <li><a href="business.html">주요사업</a></li>
-                                                <li><a href="rnd.html">연구개발</a></li>
-                                                <li><a href="location.html">위치 및 연락처</a></li>
-                                            </ul>
-                                    </li>
-                            <li class="">
-                    <a class="d1" href="signage.html">사이니지</a>
-                                        <ul class="d2">
-                                                <li><a href="sign-cast.html">구내영상방송용</a></li>
-                                                <li><a href="sign-shop.html">상점홍보용</a></li>
-                                            </ul>
-                                    </li>
-                            <li class="">
-                    <a class="d1" href="kiosk.html">키오스크</a>
-                                        <ul class="d2">
-                                                <li><a href="kiosk-guide.html">시설안내용</a></li>
-                                                <li><a href="kiosk-proc.html">정보처리용</a></li>
-                                            </ul>
-                                    </li>
-                            <li class="">
-                    <a class="d1" href="web.html">웹 솔루션</a>
-                                        <ul class="d2">
-                                                <li><a href="web-site.html">웹 사이트</a></li>
-                                                <li><a href="web-biz.html">비즈니스 솔루션</a></li>
-                                            </ul>
-                                    </li>
-                            <li class="">
-                    <a class="d1" href="support.html">기술지원서비스</a>
-                                        <ul class="d2">
-                                                <li><a href="hosting.html">호스팅</a></li>
-                                                <li><a href="manage.html">매니지먼트</a></li>
-                                            </ul>
-                                    </li>
-                            <li class="">
-                    <a class="d1" href="works.html">주요사례</a>
-                                        <ul class="d2">
-                                                <li><a href="works-signage.html">사이니지</a></li>
-                                                <li><a href="works-kiosk.html">키오스크</a></li>
-                                                <li><a href="works-web.html">웹 솔루션</a></li>
-                                            </ul>
-                                    </li>
-                            <li class="">
-                    <a class="d1" href="board.html">고객지원</a>
-                                        <ul class="d2">
-                                                <li><a href="notice.html">공지사항</a></li>
-                                                <li><a href="data.html">자료실</a></li>
-                                                <li><a href="inquiry.html">문의 및 상담</a></li>
-                                            </ul>
-                                    </li>
-                        </ul>
-        </nav>
-        <a class="nt-cta" href="inquiry-write.html">견적문의</a>
-        <button type="button" class="nt-burger" aria-label="전체 메뉴" aria-expanded="false"><span></span><span></span><span></span></button>
-    </div>
-    <div class="nt-mega" aria-hidden="true"></div>
-</header>
-<div class="nt-dim"></div>
+<!-- 전시장에서 보이는 오른쪽 세로 메뉴: 로비로 돌아가기와 발표물 고르기 -->
+<nav id="topbar" aria-label="발표물 고르기">
+  <button id="brand" type="button" data-go="0" aria-label="로비로 이동">로비</button>
+</nav>
+<div id="tools"><button id="meet" type="button" aria-pressed="false" hidden>알림</button><button id="postitBtn" type="button" hidden>📝 포스트잇</button><button id="sound" type="button" aria-label="음성 안내 끄기" title="음성 안내 끄기"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M3 9h4l5-4.5v15L7 15H3z"/><path class="wave" d="M15.5 9a4.3 4.3 0 0 1 0 6M18.3 6.3a8.2 8.2 0 0 1 0 11.4"/><path class="slash" d="M3.5 3.5l17 17"/></svg></button></div>
 
-<main id="nt-main">
+<nav id="menu" aria-label="전시장 바로가기">
+  <button type="button" data-go="1"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 25a13 13 0 0 1 26 0M2 25h28M16 12v13M8 25c0-8 4-13 8-13s8 5 8 13M16 7v5"/></svg><strong></strong><span></span></button>
+</nav>
 
-<!-- 파트1 : MAIN -->
-<section class="nt-section nt-hero" data-name="MAIN">
-        <div class="slide on" style="background-image:url('assets/img/hero1.svg')">
-        <div class="nt-inner">
-            <p class="eyebrow">NURItech DIGITAL CONVERGENCE</p>
-            <h2>디지털 융합 전문기업</h2>
-            <p class="sub">사이니지 · 키오스크 · 웹 솔루션<br>기획부터 구축, 운영까지 함께합니다</p>
-        </div>
+<aside id="card" aria-live="polite"></aside>
+<!-- 포스트잇 붙이기: ui/postit.js -->
+<div id="postit" hidden><div class="pbox" role="dialog" aria-modal="true" aria-labelledby="pit">
+  <h3 id="pit">포스트잇 붙이기</h3>
+  <p class="ps">1. 마음에 든 전시물을 고르세요</p><div id="pex" class="chips"></div>
+  <p class="ps">2. 느낌을 고르세요</p><div id="pre" class="feel"></div>
+  <p id="pmsg" role="status"></p>
+  <div class="pact"><button id="pgo" type="button" disabled>벽에 붙이기</button><button id="pno" type="button">닫기</button></div>
+</div></div>
+<!-- 벽의 포스트잇을 누르면: 전시물과 같은 전시물의 포스트잇 모아보기 (ui/postview.js) -->
+<div id="pview" hidden><div class="vbox" role="dialog" aria-modal="true" aria-labelledby="pvn">
+  <aside class="vex"><canvas id="pvc" width="360" height="420" hidden></canvas><div class="vname"><i id="pvdot"></i><b id="pvn"></b></div><p id="pvt"></p><p id="pvcount"></p>
+    <button id="pvadd" type="button">이 전시물에 붙이기</button><button id="pvx" type="button">닫기</button></aside>
+  <ol id="pvgrid" data-scroll tabindex="0" aria-label="같은 전시물에 붙은 포스트잇"></ol>
+</div></div>
+<div id="hint">스크롤하면 전시장으로 이동합니다</div>
+<div id="bubble" role="status"></div>
+<div id="modal" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="mt"><canvas id="mc" width="960" height="600"></canvas><div class="txt"><h3 id="mt"></h3><p id="md"></p><button id="mx" type="button">닫기</button></div></div></div>
+<aside id="news" aria-label="전시 알림" hidden><div class="nh"><div><b>전시 알림</b><p id="newshello"></p></div><div class="nb"><button id="newsall" type="button" hidden>알림 목록</button><button id="newsx" type="button">닫기</button></div></div><div id="newslist" data-scroll tabindex="0"></div></aside>
+<!-- 설명창(프롬프터): ui/prompter.js -->
+<aside id="prompter" aria-labelledby="ptitle" hidden>
+  <header><div><h2 id="ptitle"></h2><p id="pwho"></p></div><button id="pclose" type="button">닫기</button></header>
+  <div id="pbody" data-scroll tabindex="0" aria-label="발표 설명"><div id="pinner"><div id="ptext"></div></div></div>
+  <footer><span>위아래로 밀어 넘기기</span><button id="pfeel" type="button">😍 느낌 남기기</button></footer>
+</aside>
+<!-- 크게 본 발표물에서 뻗는 설명선: ui/callouts.js -->
+<div id="callouts"><svg id="clines" aria-hidden="true"></svg><div id="clabels"></div></div>
+<!-- 슬라이드 베너(벽 디스플레이)의 조작 버튼 -->
+<div class="mb-hero" id="mbHero" role="group" aria-label="슬라이드 베너">
+  <div class="mb-navi">
+    <span class="mb-pagination" id="mbPage" aria-live="off"></span>
+    <div class="mb-btn">
+      <button type="button" id="mbPrev" title="이전"><span class="mb-sr">이전으로</span>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
+      <span class="mb-sep" aria-hidden="true"></span>
+      <button type="button" id="mbNext" title="다음"><span class="mb-sr">다음으로</span>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg></button>
+      <button type="button" id="mbStop"><span class="mb-sr" id="mbStopTxt">정지</span>
+      <svg viewBox="0 0 20 20" aria-hidden="true" id="mbIcoPause"><rect class="f" x="5" y="4" width="3.4" height="12" rx="1"/><rect class="f" x="11.6" y="4" width="3.4" height="12" rx="1"/></svg>
+      <svg viewBox="0 0 20 20" aria-hidden="true" id="mbIcoPlay" class="is-off"><path class="f" d="M6 4.5v11l9-5.5z"/></svg></button>
+      <button type="button" class="mb-alam" id="mbOpen" aria-haspopup="dialog" aria-controls="mbModal" title="모두보기"><span class="mb-sr">모두보기</span>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect class="f" x="3" y="3" width="6" height="6" rx="1.3"/><rect class="f" x="11" y="3" width="6" height="6" rx="1.3"/><rect class="f" x="3" y="11" width="6" height="6" rx="1.3"/><rect class="f" x="11" y="11" width="6" height="6" rx="1.3"/></svg></button>
     </div>
-        <div class="slide" style="background-image:url('assets/img/hero2.svg')">
-        <div class="nt-inner">
-            <p class="eyebrow">DIGITAL SIGNAGE &amp; KIOSK</p>
-            <h2>공간에 정보를 더하다</h2>
-            <p class="sub">구내영상방송, 상점홍보, 시설안내, 정보처리까지<br>현장에 맞춘 시스템을 구성합니다</p>
-        </div>
+  </div>
+</div>
+<!-- 모두보기 -->
+<div class="mb-bg" id="mbBg"></div>
+<div class="mb-modal" id="mbModal" role="dialog" aria-modal="true" aria-labelledby="mbModalTit">
+  <div class="mb-modal-body">
+    <div class="mb-tabbar">
+      <strong class="mb-tab-tit" id="mbModalTit">모두보기</strong>
+      <button type="button" class="mb-close" id="mbClose"><span class="mb-sr">닫기</span>
+      <svg viewBox="0 0 26 26" aria-hidden="true"><path d="m4 4 18 18M22 4 4 22"/></svg></button>
     </div>
-        <div class="slide" style="background-image:url('assets/img/hero3.svg')">
-        <div class="nt-inner">
-            <p class="eyebrow">WEB SOLUTION &amp; SERVICE</p>
-            <h2>작지만 강한 ICT 기업</h2>
-            <p class="sub">웹 사이트와 비즈니스 솔루션,<br>호스팅과 매니지먼트까지 지원합니다</p>
-        </div>
+    <div class="mb-tab-cont" data-scroll>
+      <strong class="mb-total">배너가 총 <b id="mbTotal">0</b>개 있습니다.</strong>
+      <ul class="mb-img-list" id="mbList"></ul>
     </div>
-        <div class="hero-ctrl nt-inner">
-        <button type="button" class="play" aria-label="자동재생 일시정지"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20"/></svg><i></i></button>
-        <button type="button" class="prev" aria-label="이전">‹</button>
-        <span class="count"><b>1</b> / 3</span>
-        <button type="button" class="next" aria-label="다음">›</button>
-    </div>
-    <div class="scroll-hint"><span></span>SCROLL</div>
-</section>
+  </div>
+</div>
+<!-- 이미지 크게 보기 -->
+<div class="mb-viewer" id="mbViewer" role="dialog" aria-modal="true" aria-label="이미지 크게 보기">
+  <div class="mb-viewer-scroll" data-scroll><div class="mb-viewer-in"><img id="mbViewImg" alt=""></div></div>
+  <button type="button" class="mb-viewer-close" id="mbViewClose"><span class="mb-sr">닫기</span>
+  <svg viewBox="0 0 26 26" aria-hidden="true"><path d="m4 4 18 18M22 4 4 22"/></svg></button>
+  <a class="mb-viewer-link" id="mbViewLink" target="_blank" rel="noopener noreferrer" hidden></a>
+</div>
+<div id="loader"><b></b><div class="bar"><i id="prog"></i></div><small id="lmsg">가상 전시장의 문을 준비하고 있습니다</small></div>
 
-<!-- 파트2 : BUSINESS -->
-<section class="nt-section nt-biz" data-name="BUSINESS">
-    <div class="biz-tabs" role="tablist">
-        <button type="button" role="tab" class="on">사이니지</button><button type="button" role="tab" class="">키오스크</button><button type="button" role="tab" class="">웹 솔루션</button>    </div>
-        <div class="slide on" style="background-image:url('assets/img/biz1.svg')">
-        <div class="nt-inner">
-            <span class="no">01</span>
-            <h3>사이니지</h3>
-            <p>구내 영상방송과 상점 홍보를 위한 디지털 사이니지를 설치 환경에 맞게 구성합니다. 디스플레이, 플레이어, 콘텐츠 운영 방식까지 함께 설계합니다.</p>
-            <a class="nt-more" href="sign-cast.html">VIEW MORE →</a>
-        </div>
-    </div>
-        <div class="slide" style="background-image:url('assets/img/biz2.svg')">
-        <div class="nt-inner">
-            <span class="no">02</span>
-            <h3>키오스크</h3>
-            <p>시설안내와 정보처리를 위한 키오스크를 이용 목적과 동선에 맞춰 제작합니다. 화면 구성과 업무 시스템 연동까지 함께 지원합니다.</p>
-            <a class="nt-more" href="kiosk-guide.html">VIEW MORE →</a>
-        </div>
-    </div>
-        <div class="slide" style="background-image:url('assets/img/biz3.svg')">
-        <div class="nt-inner">
-            <span class="no">03</span>
-            <h3>웹 솔루션</h3>
-            <p>기관과 기업의 웹 사이트, 예약·관리 등 업무에 필요한 비즈니스 솔루션을 개발하고 안정적으로 운영할 수 있도록 지원합니다.</p>
-            <a class="nt-more" href="web-site.html">VIEW MORE →</a>
-        </div>
-    </div>
-        <div class="hero-ctrl nt-inner">
-        <button type="button" class="play" aria-label="자동재생 일시정지"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20"/></svg><i></i></button>
-        <button type="button" class="prev" aria-label="이전">‹</button>
-        <span class="count"><b>1</b> / 3</span>
-        <button type="button" class="next" aria-label="다음">›</button>
-    </div>
-</section>
-
-<!-- 파트3 : SOLUTION -->
-<section class="nt-section nt-sol" data-name="SOLUTION">
-    <div class="sol-head">
-        <span class="nt-label">SOLUTION</span>
-        <h3>솔루션 소개</h3>
-        <p>현장의 목적에 맞는<br>누리텍의 솔루션을 만나보세요.</p>
-        <a class="nt-more dark" href="business.html">VIEW MORE →</a>
-        <div class="arrows">
-            <button type="button" class="prev" aria-label="이전">←</button>
-            <button type="button" class="next" aria-label="다음">→</button>
-        </div>
-    </div>
-    <div class="sol-view">
-        <ul class="sol-track">
-                    <li><a href="sign-cast.html">
-                <img src="assets/img/sol1.svg" alt="">
-                <span class="txt"><em>SIGNAGE</em><strong>영상방송</strong><i>+</i></span>
-            </a></li>
-                    <li><a href="sign-shop.html">
-                <img src="assets/img/sol2.svg" alt="">
-                <span class="txt"><em>SIGNAGE</em><strong>상점홍보</strong><i>+</i></span>
-            </a></li>
-                    <li><a href="kiosk-guide.html">
-                <img src="assets/img/sol3.svg" alt="">
-                <span class="txt"><em>KIOSK</em><strong>시설안내</strong><i>+</i></span>
-            </a></li>
-                    <li><a href="kiosk-proc.html">
-                <img src="assets/img/sol4.svg" alt="">
-                <span class="txt"><em>KIOSK</em><strong>정보처리</strong><i>+</i></span>
-            </a></li>
-                    <li><a href="web-biz.html">
-                <img src="assets/img/sol5.svg" alt="">
-                <span class="txt"><em>WEB SOLUTION</em><strong>비즈니스솔루션</strong><i>+</i></span>
-            </a></li>
-                </ul>
-    </div>
-    <div class="hero-ctrl nt-inner">
-        <button type="button" class="play" aria-label="자동재생 일시정지"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20"/></svg><i></i></button>
-        <button type="button" class="prev" aria-label="이전">‹</button>
-        <span class="count"><b>1</b> / 5</span>
-        <button type="button" class="next" aria-label="다음">›</button>
-    </div>
-</section>
-
-<!-- 파트4 : REFERENCE -->
-<section class="nt-section nt-ref" data-name="REFERENCE">
-    <div class="nt-inner">
-        <div class="nt-title">
-            <span class="nt-label">REFERENCE</span>
-            <h3>주요사례</h3>
-        </div>
-        <div class="ref-wrap">
-            <button type="button" class="prev" aria-label="이전">‹</button>
-            <div class="ref-view">
-                <ul class="ref-track">
-                                    <li><a href="works-signage.html">
-                        <span class="img"><img src="assets/img/work_signage.svg" alt=""></span>
-                        <em>사이니지</em>
-                        <strong>주차안내시스템 연동 옥외용 DID</strong>
-                    </a></li>
-                                    <li><a href="works-signage.html">
-                        <span class="img"><img src="assets/img/work_signage.svg" alt=""></span>
-                        <em>사이니지</em>
-                        <strong>대구와룡시장 디지털 사이니지 비즈큐 공급</strong>
-                    </a></li>
-                                    <li><a href="works-kiosk.html">
-                        <span class="img"><img src="assets/img/work_kiosk.svg" alt=""></span>
-                        <em>키오스크</em>
-                        <strong>조달청 해외전자조달시스템 구축 현황 홍보용 키오스크</strong>
-                    </a></li>
-                                    <li><a href="works-web.html">
-                        <span class="img"><img src="assets/img/work_web.svg" alt=""></span>
-                        <em>웹 솔루션</em>
-                        <strong>포항시 국민여가캠핑장 웹사이트 및 예약관리시스템</strong>
-                    </a></li>
-                                    <li><a href="works-web.html">
-                        <span class="img"><img src="assets/img/work_web.svg" alt=""></span>
-                        <em>웹 솔루션</em>
-                        <strong>포항공과대학교 융합대학원 홈페이지</strong>
-                    </a></li>
-                                    <li><a href="works-signage.html">
-                        <span class="img"><img src="assets/img/work_signage.svg" alt=""></span>
-                        <em>사이니지</em>
-                        <strong>대구 신매시장 스마트상점정보제공시스템</strong>
-                    </a></li>
-                                    <li><a href="works-web.html">
-                        <span class="img"><img src="assets/img/work_web.svg" alt=""></span>
-                        <em>웹 솔루션</em>
-                        <strong>(주)더프라임 입점식쇼핑몰 농사프렌즈</strong>
-                    </a></li>
-                                    <li><a href="works-web.html">
-                        <span class="img"><img src="assets/img/work_web.svg" alt=""></span>
-                        <em>웹 솔루션</em>
-                        <strong>6PM 안드로이드용 모바일 어플리케이션 개발</strong>
-                    </a></li>
-                                    <li><a href="works-web.html">
-                        <span class="img"><img src="assets/img/work_web.svg" alt=""></span>
-                        <em>웹 솔루션</em>
-                        <strong>포항공과대학교 창의적미래기계기술사업단 홈페이지</strong>
-                    </a></li>
-                                </ul>
-            </div>
-            <button type="button" class="next" aria-label="다음">›</button>
-        </div>
-    </div>
-</section>
-
-<!-- 파트5 : CONTACT (게시판 최신글) -->
-<section class="nt-section nt-contact" data-name="CONTACT" style="background-image:url('assets/img/contact.svg')">
-    <div class="nt-inner">
-        <span class="nt-label">CONTACT</span>
-        <div class="sec-head">
-            <h3>고객지원 새소식</h3>
-            <div class="tabs" id="newsTabs">
-                <button type="button" class="on" data-v="전체" data-href="board.html">전체</button>
-                <button type="button" data-v="공지사항" data-href="notice.html">공지사항</button>
-                <button type="button" data-v="자료실" data-href="data.html">자료실</button>
-                <button type="button" data-v="문의 및 상담" data-href="inquiry.html">문의 및 상담</button>
-            </div>
-            <a class="more" id="newsMore" href="board.html">더보기 <i>→</i></a>
-        </div>
-        <ul class="news" id="newsList"></ul>
-        <div class="contact-bar">
-            <p>대표전화 <a href="tel:070-8285-4679">070-8285-4679</a> &nbsp;|&nbsp; <a href="mailto:plan@nuritech.co.kr">plan@nuritech.co.kr</a></p>
-            <a class="nt-more" href="inquiry-write.html">온라인 문의하기 →</a>
-        </div>
-    </div>
-</section>
-
-<!-- 파트6 : BOTTOM -->
-<footer class="nt-footer nt-section" data-name="BOTTOM">
-    <div class="nt-inner">
-        <div class="nt-sitemap">
-                    <div>
-                <a class="t" href="company.html">누리텍</a>
-                <ul>
-                                    <li><a href="overview.html">회사개요</a></li>
-                                    <li><a href="business.html">주요사업</a></li>
-                                    <li><a href="rnd.html">연구개발</a></li>
-                                    <li><a href="location.html">위치 및 연락처</a></li>
-                                </ul>
-            </div>
-                    <div>
-                <a class="t" href="signage.html">사이니지</a>
-                <ul>
-                                    <li><a href="sign-cast.html">구내영상방송용</a></li>
-                                    <li><a href="sign-shop.html">상점홍보용</a></li>
-                                </ul>
-            </div>
-                    <div>
-                <a class="t" href="kiosk.html">키오스크</a>
-                <ul>
-                                    <li><a href="kiosk-guide.html">시설안내용</a></li>
-                                    <li><a href="kiosk-proc.html">정보처리용</a></li>
-                                </ul>
-            </div>
-                    <div>
-                <a class="t" href="web.html">웹 솔루션</a>
-                <ul>
-                                    <li><a href="web-site.html">웹 사이트</a></li>
-                                    <li><a href="web-biz.html">비즈니스 솔루션</a></li>
-                                </ul>
-            </div>
-                    <div>
-                <a class="t" href="support.html">기술지원서비스</a>
-                <ul>
-                                    <li><a href="hosting.html">호스팅</a></li>
-                                    <li><a href="manage.html">매니지먼트</a></li>
-                                </ul>
-            </div>
-                    <div>
-                <a class="t" href="works.html">주요사례</a>
-                <ul>
-                                    <li><a href="works-signage.html">사이니지</a></li>
-                                    <li><a href="works-kiosk.html">키오스크</a></li>
-                                    <li><a href="works-web.html">웹 솔루션</a></li>
-                                </ul>
-            </div>
-                    <div>
-                <a class="t" href="board.html">고객지원</a>
-                <ul>
-                                    <li><a href="notice.html">공지사항</a></li>
-                                    <li><a href="data.html">자료실</a></li>
-                                    <li><a href="inquiry.html">문의 및 상담</a></li>
-                                </ul>
-            </div>
-                </div>
-        <div class="nt-footer-btm">
-            <div>
-                <strong class="nt-logo"><b>NURI</b>tech</strong>
-                <p>주소 : (37668) 경상북도 포항시 남구 지곡로 394, 1동 1층 1호 제1벤처동 101호 (지곡동, 포항테크노파크)</p>
-                <p>TEL : 070-8285-4679 &nbsp; FAX : 054-700-0772 &nbsp; E-MAIL : plan@nuritech.co.kr</p>
-                <p class="copy">ⓒ NURITECH. All Rights Reserved.</p>
-            </div>
-            <div class="links">
-                <a href="privacy.html">개인정보처리방침</a>
-                
-                <button type="button" class="nt-top">TOP ↑</button>
-            </div>
-        </div>
-    </div>
-</footer>
-</main>
-</div><!-- #nt-wrap -->
-<script src="assets/js/data.js?v=7"></script>
-<script src="assets/js/nuritech.js?v=7"></script>
-<script src="assets/js/effects.js?v=7"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" crossorigin="anonymous"></script>
+<!-- 아래 순서를 지켜야 한다: 앞 파일에서 만든 것을 뒤 파일이 쓴다 -->
+<script src="js/config.js"></script>
+<script src="js/core/utils.js"></script>
+<script src="js/core/state.js"></script>
+<script src="js/core/textures.js"></script>
+<script src="js/core/materials.js"></script>
+<script src="js/core/geometry.js"></script>
+<script src="js/core/shine.js"></script>
+<script src="js/core/wordmark.js"></script>
+<script src="js/content/defaults.js"></script>
+<script src="js/content/schema.js"></script>
+<script src="js/content/build.js"></script>
+<script src="js/content/textbanner.js"></script>
+<script src="js/content/store.js"></script>
+<script src="js/world/android.js"></script>
+<script src="js/world/hall/layout.js"></script>
+<script src="js/world/lobby/desk.js"></script>
+<script src="js/world/lobby/artwall.js"></script>
+<script src="js/world/lobby/lounge.js"></script>
+<script src="js/world/lobby/entrance.js"></script>
+<script src="js/world/lobby/banners.js"></script>
+<script src="js/world/lobby/postits.js"></script>
+<script src="js/world/hall/dome.js"></script>
+<script src="js/world/hall/solid.js"></script>
+<script src="js/world/hall/exhibits.js"></script>
+<script src="js/world/hall/stage.js"></script>
+<script src="js/engine/renderer.js"></script>
+<script src="js/engine/lights.js"></script>
+<script src="js/engine/reflection.js"></script>
+<script src="js/engine/performance.js"></script>
+<script src="js/engine/picking.js"></script>
+<script src="js/nav/nav.js"></script>
+<script src="js/nav/look.js"></script>
+<script src="js/nav/paths.js"></script>
+<script src="js/nav/tour.js"></script>
+<script src="js/nav/meet.js"></script>
+<script src="js/nav/input.js"></script>
+<script src="js/audio/voice.js"></script>
+<script src="js/ui/modal.js"></script>
+<script src="js/ui/reception.js"></script>
+<script src="js/ui/banner.js"></script>
+<script src="js/ui/prompter.js"></script>
+<script src="js/ui/postit.js"></script>
+<script src="js/ui/postview.js"></script>
+<script src="js/ui/callouts.js"></script>
+<script src="js/ui/hud.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pwa.js"></script>
 </body>
 </html>
